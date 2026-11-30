@@ -12,7 +12,7 @@ export function ConsentBox() {
           <tr><th>거부할 권리</th><td>동의하지 않을 수 있어요. 거부하면 증서에 서명할 수 없고, 이 기기에 입력한 내용은 저장되지 않으며 서버에도 남지 않아요.</td></tr>
         </tbody>
       </table>
-      <p style={{ margin: '8px 0 0' }}>만 14세 미만은 이용할 수 없어요. <a href="#/privacy">개인정보 처리 안내 전체 보기</a></p>
+      <p style={{ margin: '8px 0 0' }}>만 14세 미만은 이용할 수 없어요. 서명하면 <a href="#/terms">이용약관</a>에도 동의하는 거예요. <a href="#/privacy">개인정보 처리 안내 전체 보기</a></p>
     </div>
   );
 }

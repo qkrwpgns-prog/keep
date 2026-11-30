@@ -19,7 +19,8 @@ import { DEFAULT_APP_URL, enqueue, flush, promiseUrl, runDaily, type NotifyDb, t
 import { IMAGE_MIMES, validateProof, type ImageMime } from './ai.ts';
 import type { Installment, PromiseDoc, SigVector } from './domain/types.ts';
 
-export const CONSENT_VERSION = '2026-11-v1';
+/** 동의 문구 버전: v2부터 이용약관(2026-11-30) 동의 포함 */
+export const CONSENT_VERSION = '2026-11-v2';
 
 export interface RequestRow { id: string; kind: 'extend' | 'split'; new_deadline: string | null; installments: Installment[] | null; note: string | null; status: string }
 export interface PaymentRow { id: string; amount: number | null; paid_on: string | null; installment_no: number | null; note: string | null; confirmed_by_a: boolean | null }

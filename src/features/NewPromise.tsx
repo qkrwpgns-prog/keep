@@ -343,7 +343,7 @@ export function NewPromise({ editCode }: { editCode?: string }) {
         <h3>작성자 서명 · {d.f.aName}</h3>
         {typedSig == null && <label className="f">손글씨 서명</label>}
         <SignaturePad value={d.strokes} onChange={(s) => up({ strokes: s })} typed={typedSig} onTyped={setTypedSig} name={d.f.aName.trim()} />
-        <label className="check"><input type="checkbox" checked={d.agree} onChange={(e) => up({ agree: e.target.checked })} /> 위 내용을 확인했고, 본인이 직접 서명합니다.</label>
+        <label className="check"><input type="checkbox" checked={d.agree} onChange={(e) => up({ agree: e.target.checked })} /> 위 내용을 확인했고, 본인이 직접 서명합니다. <a href="#/terms" onClick={(e) => e.stopPropagation()}>이용약관</a>에 동의합니다.</label>
         <p className="faint" style={{ marginTop: 8 }}>서명할 때 로그인한 계정, 서명 시각, 접속 IP·기기 정보가 증거로 함께 기록돼요.</p>
         {!auth.userId && <div className="notice">서명하려면 이메일 코드로 로그인해야 해요. 쓰던 내용과 서명은 그대로 남아요.</div>}
       </div>

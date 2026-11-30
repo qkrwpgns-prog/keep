@@ -195,6 +195,7 @@ export function Settings() {
           catch (e) { toast(e instanceof ApiError ? e.message : '확인하지 못했어요.'); }
         }}>확인</button></div>
         {ipInfo && <div className="quote" style={{ marginBottom: 8, fontSize: 12 }}>{ipInfo}</div>}
+        <div className="row between" style={{ marginBottom: 8 }}><span className="muted">이용약관</span><button className="btn small" onClick={() => go('/terms')}>보기</button></div>
         <div className="row between" style={{ marginBottom: 8 }}><span className="muted">개인정보 처리 안내</span><button className="btn small" onClick={() => go('/privacy')}>보기</button></div>
         <div className="row between"><span className="muted">로그아웃</span><button className="btn small" onClick={async () => { await auth.signOut(); go('/'); }}>로그아웃</button></div>
       </div>
