@@ -175,3 +175,5 @@ nav.bottom .plus.on{color:#fff}
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:var(--ok)}
 .btn.toss,.btn.kakaopay{white-space:nowrap}
 .btn.toss{background:#0064ff;border-color:#0064ff;color:#fff}.btn.kakaopay{background:#ffeb00;border-color:#ffeb00;color:#191919}
+.steps-guide{margin:8px 0;padding-left:20px;line-height:1.6}.steps-guide li{margin-bottom:4px}
+.push-nudge{margin-bottom:12px}

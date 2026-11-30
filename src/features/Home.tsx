@@ -12,6 +12,7 @@ import { loadDraft } from '../lib/draft';
 import { LoginSheet } from '../components/LoginSheet';
 import { hasLegacyLocal } from './Settings';
 import { MoneyCard, useMoney } from './Money';
+import { PushNudgeCard } from '../components/PushGuide';
 
 export function Home() {
   const auth = useAuth();
@@ -71,6 +72,7 @@ export function Home() {
           <div className="stat"><b>{cnt(['done'])}</b><span>지킴 완료</span></div>
         </div>
       )}
+      {auth.userId && <PushNudgeCard userId={auth.userId} />}
       {auth.userId && money && <MoneyCard s={money} />}
       <button className="btn seal block" onClick={() => go('/new')}>{hasDraft ? '쓰던 약속 이어서 쓰기' : '＋ 새 약속 만들기'}</button>
       {!auth.ready ? null : !auth.userId ? (

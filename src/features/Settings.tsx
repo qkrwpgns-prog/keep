@@ -6,6 +6,7 @@ import { useToast } from '../lib/toast';
 import { go } from '../lib/router';
 import { LoginSheet } from '../components/LoginSheet';
 import { currentSubscription, disablePush, enablePush, pushSupport } from '../lib/push';
+import { PushGuide } from '../components/PushGuide';
 import { setDemoMode, useDemoMode } from '../lib/demo';
 import { cleanKakaoUrl, cleanTossId } from '@domain/pay.ts';
 
@@ -143,13 +144,7 @@ export function Settings() {
             ? <button className="btn block" onClick={async () => { await disablePush(); setPushOn(false); toast('이 기기 앱 알림을 껐어요.'); }}>이 기기 알림 끄기</button>
             : <button className="btn primary block" onClick={async () => { try { await enablePush(auth.userId!); setPushOn(true); toast('이 기기에서 앱 알림을 받아요.'); } catch (e) { toast((e as Error).message); } }}>이 기기 알림 켜기</button>
         ) : (
-          <div className="notice">
-            {support === 'kakao' && '카카오톡 안에서는 앱 알림을 받을 수 없어요. 오른쪽 위 ⋮ → 다른 브라우저로 열기를 누른 뒤, 홈 화면에 추가해 주세요. 그 전까지는 이메일로 알려 드려요.'}
-            {support === 'ios-install' && <>iPhone은 키프를 홈 화면에 설치해야 앱 알림을 받을 수 있어요. 사파리 아래쪽 <b>공유 버튼 → 홈 화면에 추가</b>를 누른 뒤, 홈 화면의 키프 아이콘으로 열어 여기서 알림을 켜 주세요. 그 전까지는 이메일로 알려 드려요.</>}
-            {support === 'denied' && '이 브라우저에서 알림이 차단돼 있어요. 브라우저 설정 → 사이트 설정 → 알림에서 허용해 주세요.'}
-            {support === 'unsupported' && '이 브라우저는 앱 알림을 지원하지 않아요. 이메일로 알려 드려요.'}
-            {support === 'no-key' && '앱 알림 설정이 아직 준비되지 않았어요. 이메일로 알려 드려요.'}
-          </div>
+          <PushGuide support={support} />
         )}
       </div>
 
