@@ -274,12 +274,12 @@ function PendingB({ det, run, busy }: { det: DetailT; run: Run; busy: boolean })
       <div style={{ margin: '12px 0' }}><Certificate doc={doc} id={doc.id} revealAccount flag={certFlag({ isDemo: doc.isDemo, legacy: det.legacy })} /></div>
       {mode === 'revise' && (<>
         <label className="f">어떤 부분을 고쳐야 하나요?</label>
-        <textarea className="i" style={{ minHeight: 80 }} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="예: 금액이 25만원이에요 / 기한을 20일로 해 주세요" />
+        <textarea aria-label="어떤 부분을 고쳐야 하나요?" className="i" style={{ minHeight: 80 }} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="예: 금액이 25만원이에요 / 기한을 20일로 해 주세요" />
         <div className="row" style={{ marginTop: 8 }}><button className="btn" onClick={() => setMode('')}>취소</button><button className="btn primary grow" disabled={busy || !note.trim()} onClick={() => run({ action: 'revise', note }, '수정 요청을 보냈어요.')}>수정 요청 보내기</button></div>
       </>)}
       {mode === 'decline' && (<>
         <label className="f">거절 사유 (선택)</label>
-        <input className="i" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="예: 이런 약속을 한 적이 없어요" />
+        <input aria-label="거절 사유 (선택)" className="i" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="예: 이런 약속을 한 적이 없어요" />
         <div className="row" style={{ marginTop: 8 }}><button className="btn" onClick={() => setMode('')}>취소</button><button className="btn seal grow" disabled={busy} onClick={() => run({ action: 'decline', note }, '서명을 거절했어요.')}>서명 거절하기</button></div>
       </>)}
       {mode === 'sign' && (<>
@@ -446,8 +446,8 @@ function BPanel({ det, run, busy, reload }: { det: DetailT; run: Run; busy: bool
           {money && (<>
             <p className="muted">보낸 금액과 날짜를 적으면 약속({won(expectAmt)})과 맞춰 봐요.</p>
             <div className="two">
-              <div><label className="f">보낸 금액 (원)</label><input className="i" inputMode="numeric" value={paid} onChange={(e) => setPaid(e.target.value.replace(/[^\d]/g, ''))} placeholder={String(expectAmt || '')} /></div>
-              <div><label className="f">보낸 날짜</label><input className="i" type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} /></div>
+              <div><label className="f">보낸 금액 (원)</label><input aria-label="보낸 금액 (원)" className="i" inputMode="numeric" value={paid} onChange={(e) => setPaid(e.target.value.replace(/[^\d]/g, ''))} placeholder={String(expectAmt || '')} /></div>
+              <div><label className="f">보낸 날짜</label><input aria-label="보낸 날짜" className="i" type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} /></div>
             </div>
             {paidNum > 0 && <p style={{ marginTop: 6 }}>{paidNum === expectAmt ? <span className="pill ok">약속 금액과 일치</span> : <span className="pill warn">약속 금액과 달라요</span>}</p>}
           </>)}
@@ -463,7 +463,7 @@ function BPanel({ det, run, busy, reload }: { det: DetailT; run: Run; busy: bool
             {reading && <ProofView reading={reading} />}
           </>)}
           <label className="f">메모 (선택)</label>
-          <input className="i" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder={money ? '예: 토스로 보냈어!' : '예: 오늘 직접 돌려줬어'} />
+          <input aria-label="메모 (선택)" className="i" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder={money ? '예: 토스로 보냈어!' : '예: 오늘 직접 돌려줬어'} />
           <button className="btn primary block" style={{ marginTop: 10 }} disabled={busy || reading_busy} onClick={() => run({ action: 'report', amount: paid, paidOn, note, proof: proof ? { mediaType: proof.mediaType, data: proof.data } : undefined, aiReading: reading || undefined }, `${doc.aName}님에게 이행 신고를 보냈어요.`)}>이행 완료 신고</button>
         </div>
       )}
@@ -479,16 +479,16 @@ function BPanel({ det, run, busy, reload }: { det: DetailT; run: Run; busy: bool
           </div>
           {kind === 'split' && money ? (<>
             <div className="two">
-              <div><label className="f">몇 번에 나눌까요</label><select className="i" value={parts} onChange={(e) => setParts(+e.target.value)}>{[2, 3, 4].map((n) => <option key={n} value={n}>{n}회</option>)}</select></div>
-              <div><label className="f">간격</label><select className="i" value={every} onChange={(e) => setEvery(+e.target.value)}>{[7, 14, 30].map((n) => <option key={n} value={n}>{n}일마다</option>)}</select></div>
+              <div><label className="f">몇 번에 나눌까요</label><select aria-label="몇 번에 나눌까요" className="i" value={parts} onChange={(e) => setParts(+e.target.value)}>{[2, 3, 4].map((n) => <option key={n} value={n}>{n}회</option>)}</select></div>
+              <div><label className="f">간격</label><select aria-label="간격" className="i" value={every} onChange={(e) => setEvery(+e.target.value)}>{[7, 14, 30].map((n) => <option key={n} value={n}>{n}일마다</option>)}</select></div>
             </div>
             <div className="faint" style={{ marginTop: 6 }}>{splitPlan(doc.amount || 0, parts, every, doc.deadline, today).map((p, i) => `${i + 1}회 ${shortDate(p.date)} ${won(p.amount)}`).join(' · ')}</div>
           </>) : (<>
             <label className="f">새 기한</label>
-            <input className="i" type="date" value={newDate} min={addDays(doc.deadline, 1)} onChange={(e) => setNewDate(e.target.value)} />
+            <input aria-label="새 기한" className="i" type="date" value={newDate} min={addDays(doc.deadline, 1)} onChange={(e) => setNewDate(e.target.value)} />
           </>)}
           <label className="f">사유</label>
-          <input className="i" value={reqNote} onChange={(e) => setReqNote(e.target.value)} maxLength={300} placeholder="예: 알바비가 일주일 늦게 들어와" />
+          <input aria-label="사유" className="i" value={reqNote} onChange={(e) => setReqNote(e.target.value)} maxLength={300} placeholder="예: 알바비가 일주일 늦게 들어와" />
           <button className="btn block" style={{ marginTop: 10 }} disabled={busy} onClick={async () => { if (await run({ action: 'request', kind, newDeadline: newDate, parts, every, note: reqNote }, `${doc.aName}님에게 요청을 보냈어요.`)) setReqNote(''); }}>요청 보내기</button>
         </div>
       )}
@@ -572,7 +572,7 @@ function LedgerCard({ det, run, busy }: { det: DetailT; run: Run; busy: boolean 
   return (
     <div className="card">
       <div className="row between"><h2 style={{ margin: 0 }}>상환 장부</h2><span className="faint">{Math.round(l.ratio * 100)}%</span></div>
-      <div style={{ height: 10, borderRadius: 6, background: 'var(--track)', margin: '10px 0 6px', overflow: 'hidden' }} role="progressbar" aria-valuenow={Math.round(l.ratio * 100)} aria-valuemin={0} aria-valuemax={100}>
+      <div style={{ height: 10, borderRadius: 6, background: 'var(--track)', margin: '10px 0 6px', overflow: 'hidden' }} role="progressbar" aria-label="상환 진행률" aria-valuenow={Math.round(l.ratio * 100)} aria-valuemin={0} aria-valuemax={100}>
         <div style={{ width: `${l.ratio * 100}%`, height: '100%', background: 'var(--ok)', transition: 'width .3s' }} />
       </div>
       <div className="row between"><span>받은 금액 <b>{won(l.paid)}</b></span><span>남은 금액 <b style={l.remaining ? { color: 'var(--seal)' } : undefined}>{won(l.remaining)}</b></span></div>
@@ -593,11 +593,11 @@ function LedgerCard({ det, run, busy }: { det: DetailT; run: Run; busy: boolean 
         ? <button className="btn small" style={{ marginTop: 6 }} onClick={() => setOpen(true)}>직접 받은 금액 기록</button>
         : (<>
           <div className="two">
-            <div><label className="f">받은 금액 (원)</label><input className="i" inputMode="numeric" value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^\d]/g, ''))} placeholder={String(l.remaining)} /></div>
-            <div><label className="f">받은 날짜</label><input className="i" type="date" value={on} onChange={(e) => setOn(e.target.value)} /></div>
+            <div><label className="f">받은 금액 (원)</label><input aria-label="받은 금액 (원)" className="i" inputMode="numeric" value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^\d]/g, ''))} placeholder={String(l.remaining)} /></div>
+            <div><label className="f">받은 날짜</label><input aria-label="받은 날짜" className="i" type="date" value={on} onChange={(e) => setOn(e.target.value)} /></div>
           </div>
           <label className="f">메모 (선택)</label>
-          <input className="i" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="예: 현금으로 받음" />
+          <input aria-label="메모 (선택)" className="i" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="예: 현금으로 받음" />
           <div className="row" style={{ marginTop: 8 }}>
             <button className="btn" onClick={() => setOpen(false)}>취소</button>
             <button className="btn primary grow" disabled={busy || !amt} onClick={async () => { if (await run({ action: 'record_payment', amount: amt, paidOn: on, note }, '장부에 기록했어요.')) { setAmt(''); setNote(''); setOpen(false); } }}>기록하기</button>

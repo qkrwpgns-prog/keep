@@ -14,7 +14,7 @@ export function exportCertFile(doc: CertDoc & { currentHash: string }, opts: { s
   const names = { a: doc.aName, b: doc.bName };
   const tl = evs.length ? `<h2 style="font-family:sans-serif;margin:28px 0 10px">증거 타임라인 (해시 체인)</h2><div class="tl">${evs.map((e) => {
     const t = eventText(e, names);
-    return `<div class="ev"><b>${esc(t.title)}</b><time>${stamp(e.created_at)}${e.sim_at ? ' · 시연 날짜 ' + esc(e.sim_at) : ''}</time>${t.detail ? `<div>${esc(t.detail)}</div>` : ''}<div style="font-size:10.5px;color:#8c8170;word-break:break-all">hash ${esc(e.hash)}<br>prev ${esc(e.prev_hash || '-')}</div></div>`;
+    return `<div class="ev"><b>${esc(t.title)}</b><time>${stamp(e.created_at)}${e.sim_at ? ' · 시연 날짜 ' + esc(e.sim_at) : ''}</time>${t.detail ? `<div>${esc(t.detail)}</div>` : ''}<div style="font-size:10.5px;color:#6b6150;word-break:break-all">hash ${esc(e.hash)}<br>prev ${esc(e.prev_hash || '-')}</div></div>`;
   }).join('')}</div>` : '';
   const meta = opts.meta?.length ? `<h2 style="font-family:sans-serif;margin:28px 0 10px">서명 메타데이터</h2><table style="font-size:12px;border-collapse:collapse;width:100%">${opts.meta.map((m) => `<tr>${Object.entries(m).map(([k, v]) => `<td style="border:1px solid #e3d6bd;padding:4px"><b>${esc(k)}</b><br>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>` : '';
   const payload = JSON.stringify({

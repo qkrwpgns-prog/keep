@@ -20,13 +20,13 @@ export function LoginForm({ sendLabel = '인증 코드 받기', sendClass = 'btn
     <>
       {!sent ? (
         <form onSubmit={(e) => { e.preventDefault(); void run(async () => { await auth.sendOtp(email.trim()); setSent(true); onSent?.(); }); }}>
-          <input className="i" type="email" inputMode="email" autoComplete="email" required placeholder="이메일 주소" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input aria-label="이메일 주소" className="i" type="email" inputMode="email" autoComplete="email" required placeholder="이메일 주소" value={email} onChange={(e) => setEmail(e.target.value)} />
           <button className={sendClass} style={{ marginTop: 8 }} disabled={disabled || busy || !email.includes('@')}>{busy ? <span className="spin" /> : sendLabel}</button>
         </form>
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); void run(async () => { await auth.verifyOtp(email.trim(), code.trim()); onDone?.(); }); }}>
           <p className="faint">{email}로 보낸 인증 코드(숫자 6~8자리)를 입력해 주세요. 메일이 안 보이면 스팸함도 확인해 주세요.</p>
-          <input className="i otp" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={10} placeholder="인증 코드" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+          <input aria-label="인증 코드" className="i otp" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={10} placeholder="인증 코드" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
           <div className="row" style={{ marginTop: 8 }}>
             <button type="button" className="btn" onClick={() => { setSent(false); setCode(''); }}>다시 받기</button>
             <button className="btn primary grow" disabled={busy || code.length < 6}>{busy ? <span className="spin" /> : '확인'}</button>

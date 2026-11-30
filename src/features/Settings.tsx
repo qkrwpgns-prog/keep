@@ -111,7 +111,7 @@ export function Settings() {
       <div className="card">
         <h2>내 정보</h2>
         <label className="f">이름 (증서 작성 시 기본값)</label>
-        <input className="i" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
+        <input aria-label="이름 (증서 작성 시 기본값)" className="i" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
         <label className="check"><input type="checkbox" checked={emailOn} onChange={(e) => setEmailOn(e.target.checked)} /> 이메일로 알림 받기 (기한 알림·재촉·상대의 서명·요청)</label>
         <label className="f">알림 받는 이메일</label>
         <div className="linkrow"><span className="grow">{auth.profile?.notify_email || '로그인 이메일'}</span>{auth.profile?.notify_email && <span className="pill ok">확인됨</span>}</div>
@@ -119,8 +119,8 @@ export function Settings() {
           <button className="btn small" style={{ marginTop: 6 }} onClick={() => { setChanging(true); setEmail(''); setCode(''); setCodeSent(false); }}>다른 주소로 바꾸기</button>
         ) : (
           <div style={{ marginTop: 6 }}>
-            <input className="i" type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="새 알림 이메일" disabled={codeSent} />
-            {codeSent && <input className="i otp" style={{ marginTop: 6 }} inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="000000" />}
+            <input aria-label="새 알림 이메일" className="i" type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="새 알림 이메일" disabled={codeSent} />
+            {codeSent && <input aria-label="인증 코드" className="i otp" style={{ marginTop: 6 }} inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="000000" />}
             <div className="row" style={{ marginTop: 6 }}>
               <button className="btn small" onClick={() => setChanging(false)}>취소</button>
               {!codeSent
@@ -232,7 +232,7 @@ export function Settings() {
             · 남은 증서는 완료 후 1년, 미완료면 기한 후 10년이 지나면 파기해요.</p>
         </div>
         <label className="f">확인을 위해 '탈퇴'라고 입력해 주세요</label>
-        <input className="i" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        <input aria-label="확인을 위해 '탈퇴'라고 입력해 주세요" className="i" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         <button className="btn seal block" style={{ marginTop: 8 }} disabled={confirm !== '탈퇴' || busy} onClick={async () => {
           setBusy(true);
           try { await deleteAccount(); await auth.signOut(); toast('탈퇴했어요. 그동안 고마웠어요.'); go('/'); }

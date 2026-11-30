@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:db": "vitest run --config vitest.db.config.ts",
     "check:functions": "cd supabase/functions && deno check */index.ts",
-    "test:all": "npm run typecheck && npm run lint && npm test && npm run test:db && npm run check:functions"
+    "test:all": "npm run typecheck && npm run lint && npm test && npm run test:db && npm run check:functions",
+    "test:a11y": "node tests/e2e/a11y.mjs"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
@@ -32,6 +33,7 @@
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.7.0",
+    "axe-core": "4.10.3",
     "deno": "^2.9.6",
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^5.2.0",

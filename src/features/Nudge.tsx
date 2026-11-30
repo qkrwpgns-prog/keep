@@ -83,8 +83,8 @@ export function NudgePanel({ det, run, busy, stage }: { det: Detail; run: Run; b
         <h2>재촉할 때예요 · {STAGES[stage - 1].name}</h2>
         <p className="muted">관계와 어조를 고르면 메시지 3안을 보여줘요. 고친 뒤 <b>내가 확인하고 보내기</b>를 눌러야 {doc.bName}님에게 가요.</p>
         <div className="two">
-          <div><label className="f">관계</label><select className="i" value={rel} onChange={(e) => { setRel(e.target.value); setPick(0); }}>{RELATIONS.map((r) => <option key={r}>{r}</option>)}</select></div>
-          <div><label className="f">어조 <span className="faint">{TONES[tone]}</span></label><input type="range" min={1} max={5} step={1} value={tone} onChange={(e) => { setTone(+e.target.value); setPick(0); }} style={{ width: '100%', marginTop: 12, accentColor: 'var(--seal)' }} /></div>
+          <div><label className="f">관계</label><select aria-label="관계" className="i" value={rel} onChange={(e) => { setRel(e.target.value); setPick(0); }}>{RELATIONS.map((r) => <option key={r}>{r}</option>)}</select></div>
+          <div><label className="f">어조 <span className="faint">{TONES[tone]}</span></label><input aria-label="어조" type="range" min={1} max={5} step={1} value={tone} onChange={(e) => { setTone(+e.target.value); setPick(0); }} style={{ width: '100%', marginTop: 12, accentColor: 'var(--seal)' }} /></div>
         </div>
         <div className="row between" style={{ marginTop: 10 }}>
           {aiOpts ? <AiBadge text="AI가 쓴 문구예요, 확인해 주세요" /> : <span className="faint">기본 문구</span>}
@@ -92,7 +92,7 @@ export function NudgePanel({ det, run, busy, stage }: { det: Detail; run: Run; b
         </div>
         {opts.map((o, i) => <button key={i + o.label} className={'opt ' + (pick === i ? 'on' : '')} onClick={() => setPick(i)}><small>{o.label}</small>{o.text}</button>)}
         <label className="f">보낼 메시지 (고칠 수 있어요)</label>
-        <textarea className="i" style={{ minHeight: 96 }} value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} />
+        <textarea aria-label="보낼 메시지 (고칠 수 있어요)" className="i" style={{ minHeight: 96 }} value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} />
         {banned && <div className="err">{banned}으로 보일 수 있는 표현이 있어요. 관계를 지키면서 약속만 분명히 말해 주세요.</div>}
         <button className="btn seal block" style={{ marginTop: 10 }} disabled={busy || !text.trim() || !!banned}
           onClick={() => run({ action: 'nudge_send', stage, text: text.trim(), tone, rel, aiUsed: !!aiOpts }, `${doc.bName}님에게 보냈어요.`)}>내가 확인하고 보내기</button>
@@ -120,7 +120,7 @@ export function NudgePanel({ det, run, busy, stage }: { det: Detail; run: Run; b
         {noticeAi ? <AiBadge text="AI가 쓴 초안이에요, 사실과 맞는지 확인해 주세요" /> : <span className="faint">기본 초안</span>}
         <button className="btn small" disabled={noticeBusy} onClick={aiNotice}>{noticeBusy ? <><span className="spin" /> 작성 중…</> : '✦ AI 초안 받기'}</button>
       </div>
-      <textarea className="i" style={{ minHeight: 320, fontSize: 13.5 }} value={notice} maxLength={4000} readOnly={noticeBusy} onChange={(e) => setNotice(e.target.value)} />
+      <textarea aria-label="이행 촉구서 내용" className="i" style={{ minHeight: 320, fontSize: 13.5 }} value={notice} maxLength={4000} readOnly={noticeBusy} onChange={(e) => setNotice(e.target.value)} />
       {banned && <div className="err">{banned}으로 보일 수 있는 표현이 있어요. 표현을 바꿔 주세요.</div>}
       {!noticeBusy && !notice.includes('법률 자문이 아닙니다') && <div className="err">'법률 자문이 아닙니다' 문구는 지울 수 없어요.</div>}
       <button className="btn seal block" style={{ marginTop: 10 }} disabled={busy || noticeBusy || !!banned || !notice.includes('법률 자문이 아닙니다')}
@@ -159,7 +159,7 @@ export function BInbox({ det, onChanged }: { det: Detail; onChanged: () => Promi
         {!reporting ? <button className="btn small ghost" onClick={() => setReporting(true)}>신고하기</button> : (
           <div style={{ width: '100%' }}>
             <label className="f">신고 사유</label>
-            <input className="i" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} placeholder="예: 모르는 약속인데 계속 재촉이 와요 / 협박성 메시지" />
+            <input aria-label="신고 사유" className="i" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} placeholder="예: 모르는 약속인데 계속 재촉이 와요 / 협박성 메시지" />
             <div className="row" style={{ marginTop: 8 }}>
               <button className="btn" onClick={() => setReporting(false)}>취소</button>
               <button className="btn seal grow" disabled={!reason.trim()} onClick={async () => {

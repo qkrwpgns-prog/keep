@@ -88,11 +88,11 @@ function ReportCard({ r, onDone }: { r: Report; onDone: () => Promise<void> }) {
         {r.promise.nudge_blocked ? ' · 이 약속 재촉 멈춤' : ''}
       </p>
 
-      <input className="i" placeholder="처리 메모(운영 기록용, 당사자에게는 안 보여요)" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} style={{ marginTop: 6 }} />
+      <input aria-label="처리 메모" className="i" placeholder="처리 메모(운영 기록용, 당사자에게는 안 보여요)" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} style={{ marginTop: 6 }} />
       <label className="check" style={{ marginTop: 8 }}><input type="checkbox" checked={block} onChange={(e) => setBlock(e.target.checked)} /> 이 약속의 재촉·촉구서·자동 알림 멈추기</label>
       <div className="row" style={{ gap: 8, marginTop: 6 }}>
         <span className="muted" style={{ fontSize: 13 }}>작성자 전체 재촉 정지</span>
-        <input className="i" inputMode="numeric" placeholder="일수(비우면 안 함, 0은 해제)" value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, '').slice(0, 3))} style={{ flex: 1 }} />
+        <input aria-label="작성자 전체 재촉 정지 일수" className="i" inputMode="numeric" placeholder="일수(비우면 안 함, 0은 해제)" value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, '').slice(0, 3))} style={{ flex: 1 }} />
       </div>
       <div className="row" style={{ gap: 8, marginTop: 10 }}>
         {r.status !== 'open' && <button className="btn small ghost" disabled={busy} onClick={() => submit('open')}>대기로</button>}
