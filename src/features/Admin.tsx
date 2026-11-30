@@ -142,7 +142,7 @@ function FunnelCard() {
 }
 
 interface Health { jobs: { name: string; last_ok: string | null; last_error: string | null; last_detail: string | null }[]; errors: { at: string; fn: string; message: string; alerted: boolean }[]; errors_24h: number; failed_notifications_24h: number; now: string }
-const JOB_NAMES: Record<string, string> = { daily: '매일 9시 점검', flush: '15분 알림 발송' };
+const JOB_NAMES: Record<string, string> = { daily: '매일 9시 점검', flush: '15분 알림 발송', smoke: '배포 후 자동 점검' };
 
 /** 서비스 상태: 정기 작업 마지막 성공, 최근 오류, 하루 발송 실패 */
 function HealthCard() {
@@ -151,15 +151,17 @@ function HealthCard() {
   useEffect(() => { adminCall<{ health: Health }>({ action: 'health' }).then((r) => setH(r.health)).catch(() => {}); }, []);
   if (!h) return null;
   const now = Date.parse(h.now);
-  const stale = (j: Health['jobs'][number]) => !j.last_ok || now - Date.parse(j.last_ok) > (j.name === 'daily' ? 26 : 1) * 3600e3;
+  // 배포 점검은 배포할 때만 돌아서 시간 대신 '마지막 결과가 실패인지'로 본다
+  const failedLast = (j: Health['jobs'][number]) => !!j.last_error && (!j.last_ok || Date.parse(j.last_error) > Date.parse(j.last_ok));
+  const stale = (j: Health['jobs'][number]) => j.name === 'smoke' ? failedLast(j) : !j.last_ok || now - Date.parse(j.last_ok) > (j.name === 'daily' ? 26 : 1) * 3600e3;
   const bad = h.jobs.some(stale) || h.errors_24h > 0 || h.failed_notifications_24h > 0;
   return (
     <div className={'card' + (bad ? ' warn' : '')}>
       <div className="row between"><h2 style={{ margin: 0 }}>서비스 상태</h2><span className={'pill ' + (bad ? 'warn' : 'ok')}>{bad ? '확인 필요' : '정상'}</span></div>
       <div style={{ marginTop: 8, fontSize: 13.5 }}>
-        {(['daily', 'flush'] as const).map((n) => {
+        {(['daily', 'flush', 'smoke'] as const).map((n) => {
           const j = h.jobs.find((x) => x.name === n);
-          return <div key={n} className="row between" style={{ padding: '4px 0' }}><span>{JOB_NAMES[n]}</span><span className={j && !stale(j) ? '' : 'm-late'}>{j?.last_ok ? `마지막 성공 ${stamp(j.last_ok)}` : '아직 기록 없음'}</span></div>;
+          return <div key={n} className="row between" style={{ padding: '4px 0' }}><span>{JOB_NAMES[n]}</span><span className={j && !stale(j) ? '' : 'm-late'}>{j && failedLast(j) ? `실패 ${stamp(j.last_error!)}` : j?.last_ok ? `마지막 성공 ${stamp(j.last_ok)}` : '아직 기록 없음'}</span></div>;
         })}
         <div className="row between" style={{ padding: '4px 0' }}><span>최근 24시간 오류</span><b>{h.errors_24h}건</b></div>
         <div className="row between" style={{ padding: '4px 0' }}><span>최근 24시간 발송 실패</span><b>{h.failed_notifications_24h}건</b></div>

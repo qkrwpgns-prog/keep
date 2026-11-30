@@ -66,3 +66,41 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  # 배포 후 실제 서버 점검: 점검 전용 계정으로 '작성 → 서명 → 확정'을 한 바퀴(tests/smoke/smoke.mjs)
+  smoke:
+    needs: pages
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF || 'gwtpmwzxbxoujckhbttc' }}
+      SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://gwtpmwzxbxoujckhbttc.supabase.co' }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_ijLUE-mOHCLjNsYuuPFIvA_PowdeInp' }}
+      SITE_URL: ${{ vars.VITE_PUBLIC_BASE_URL || 'https://qkrwpgns-prog.github.io/keep/' }}
+    steps:
+      - name: 건너뜀 안내
+        if: env.SUPABASE_ACCESS_TOKEN == ''
+        run: echo "SUPABASE_ACCESS_TOKEN이 없어 배포 점검을 건너뜁니다."
+      - uses: actions/checkout@v4
+        if: env.SUPABASE_ACCESS_TOKEN != ''
+      - uses: actions/setup-node@v4
+        if: env.SUPABASE_ACCESS_TOKEN != ''
+        with: { node-version: 22, cache: npm }
+      - if: env.SUPABASE_ACCESS_TOKEN != ''
+        run: npm ci
+      - uses: supabase/setup-cli@v1
+        if: env.SUPABASE_ACCESS_TOKEN != ''
+        with: { version: 3.1.0 }
+      - name: 서버 키 가져오기(로그에 가림)
+        if: env.SUPABASE_ACCESS_TOKEN != ''
+        run: |
+          keys=$(supabase projects api-keys --project-ref "$PROJECT_REF" --reveal -o json 2>/dev/null || supabase projects api-keys --project-ref "$PROJECT_REF" -o json)
+          key=$(echo "$keys" | jq -r '[.[] | select((.type // "") == "secret" or .name == "service_role") | .api_key | select(. != null and (test("·|\\*") | not))] | first // empty')
+          if [ -z "$key" ]; then echo "::error::서버 키를 가져오지 못했어요(Supabase 대시보드 Settings → API Keys 확인)"; exit 1; fi
+          echo "::add-mask::$key"
+          echo "SUPABASE_SECRET_KEY=$key" >> "$GITHUB_ENV"
+      - name: 배포 점검
+        if: env.SUPABASE_ACCESS_TOKEN != ''
+        run: |
+          sleep 20 # Pages 반영 대기
+          node tests/smoke/smoke.mjs
