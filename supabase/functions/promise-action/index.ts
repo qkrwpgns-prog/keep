@@ -12,6 +12,6 @@ Deno.serve(async (req) => {
     const out = await handleAction(supabaseDb(admin), ctx, body);
     return json(req, out);
   } catch (e) {
-    return errorResponse(req, e);
+    return await errorResponse(req, e, 'promise-action');
   }
 });

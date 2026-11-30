@@ -17,6 +17,7 @@ const ctx = (u: string | null, email?: string) => ({ ...ctxFor(u, BASE), userEma
 const act = (u: string, body: Record<string, unknown>) => handleAction(testDb, ctx(u), body);
 const adminDb: AdminDb = {
   ...testDb,
+  health: () => asService('select public.keep_admin_health() as v', []),
   funnelStats: (d) => asService('select public.keep_funnel_stats($1) as v', [d]),
   adminReports: (st) => asService('select public.keep_admin_reports($1) as v', [st]),
   adminHandle: (id, adm, st, note, block, days) => asService('select public.keep_admin_handle($1, $2, $3, $4, $5, $6) as v', [id, adm, st, note, block, days]),

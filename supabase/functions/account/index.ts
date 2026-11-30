@@ -52,6 +52,6 @@ Deno.serve(async (req) => {
     if (delErr) throw new Error(delErr.message);
     return json(req, { ok: true, deleted: deleted.length, kept: data?.kept ?? 0 });
   } catch (e) {
-    return errorResponse(req, e);
+    return await errorResponse(req, e, 'account');
   }
 });
