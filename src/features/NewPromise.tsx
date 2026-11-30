@@ -16,6 +16,7 @@ import { clearDraft, loadDraft, newDraft, saveDraft, type Draft } from '../lib/d
 import { action, ai, aiReasonText, ApiError, loadDetail } from '../lib/api';
 import { AiBadge } from '../components/AiBadge';
 import { VoiceInput } from '../components/VoiceInput';
+import { ReceiptScan } from '../components/ReceiptScan';
 import { appendSpoken } from '../lib/voiceText';
 import { shrinkImage, type ImageData64 } from '../lib/image';
 import { useAuth } from '../lib/auth';
@@ -267,6 +268,11 @@ export function NewPromise({ editCode }: { editCode?: string }) {
             <label className="f">{T.a} (나)<em>*</em></label>
             <input aria-label={`${T.a} (나)`} className="i" value={d.f.aName} onChange={(e) => upF('aName', e.target.value)} maxLength={40} />
             <label className="f">총액 (원)<em>*</em></label>
+            <ReceiptScan loggedIn={!!auth.userId} onError={(m) => toast(m, 5000)} onRead={(r) => {
+              upG({ total: String(r.total) });
+              if (!d.f.title.trim() && r.store) upF('title', `${r.store} 정산`.slice(0, 80));
+              toast(`총액 ${won(r.total)}을 채웠어요. 맞는지 확인해 주세요.`);
+            }} />
             <input aria-label="총액 (원)" className="i" inputMode="numeric" value={g.total} onChange={(e) => upG({ total: e.target.value.replace(/[^\d]/g, '') })} placeholder="240000" />
             <label className="f">정산할 사람 (쉼표나 줄바꿈으로 구분, 최대 20명)<em>*</em></label>
             <textarea aria-label="정산할 사람 (쉼표나 줄바꿈으로 구분, 최대 20명)" className="i" style={{ minHeight: 70 }} value={g.members} onChange={(e) => upG({ members: e.target.value })} placeholder={'오태양, 김하늘, 최수빈'} />

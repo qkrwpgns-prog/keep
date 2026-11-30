@@ -1,6 +1,6 @@
 // AI 경로: Claude 대신 가짜 클라이언트로 검증·대체 동작을 확인한다(키 없이 실행)
 import { describe, expect, it } from 'vitest';
-import { aiExtract, aiNudge, aiProof, compareProof, finishNotice, validateExtract, type AiClient, type AiEnv } from '../../supabase/functions/_shared/ai.ts';
+import { aiExtract, aiNudge, aiProof, aiReceipt, compareProof, finishNotice, validateExtract, type AiClient, type AiEnv } from '../../supabase/functions/_shared/ai.ts';
 import { EXAMPLES } from '../../supabase/functions/_shared/domain/examples.ts';
 import { ruleCheck, ruleExtract } from '../../supabase/functions/_shared/domain/rules.ts';
 import { checkBanned } from '../../supabase/functions/_shared/domain/nudge.ts';
@@ -102,5 +102,21 @@ describe('AI가 빈 결과를 보낼 때', () => {
   it('핵심 값이 하나도 없으면 INVALID → 화면은 규칙 기반으로', async () => {
     const empty = { template: 'team', title: '', aName: '', bName: '', amount: null, item: '', task: '', deadline: '', method: '', penalty: '', questions: [], quote: '' };
     expect(await aiExtract(env(fake(empty)), 'u', NOW, { text: EXAMPLES[2].text })).toEqual({ ai: false, reason: 'INVALID' });
+  });
+});
+
+describe('영수증 판독(여러 명 정산)', () => {
+  const img = { mediaType: 'image/jpeg' as const, data: 'AAAA' };
+  it('총액·가게·날짜·품목을 읽고, 카드번호 같은 긴 숫자는 가린다', async () => {
+    const r = await aiReceipt(env(fake({ readable: true, total: 128000, store: '바다횟집 1234567890', date: '2026-11-28', items: [{ name: '모둠회', amount: 98000 }, { name: '소주', amount: 0 }, { name: '매운탕', amount: 30000 }] })), 'u', NOW, img);
+    expect(r).toEqual({ ai: true, data: { readable: true, total: 128000, store: '바다횟집 ****', date: '2026-11-28', items: [{ name: '모둠회', amount: 98000 }, { name: '매운탕', amount: 30000 }] } });
+  });
+  it('영수증이 아니면 값을 비우고, 이상한 총액·날짜는 버린다', async () => {
+    expect(await aiReceipt(env(fake({ readable: false, total: 5, store: 'x', date: 'y', items: [] })), 'u', NOW, img)).toEqual({ ai: true, data: { readable: false, total: null, store: '', date: '', items: [] } });
+    const r = await aiReceipt(env(fake({ readable: true, total: -3, store: '가게', date: '2026-13-40', items: [] })), 'u', NOW, img);
+    expect(r).toMatchObject({ ai: true, data: { total: null, date: '' } });
+  });
+  it('한도를 넘으면 LIMIT', async () => {
+    expect(await aiReceipt(env(fake({}), false), 'u', NOW, img)).toEqual({ ai: false, reason: 'LIMIT' });
   });
 });

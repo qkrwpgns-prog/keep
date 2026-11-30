@@ -1,6 +1,6 @@
 // AI 요청 처리 (런타임 무관). 당사자 확인 → 한도 → Claude → 검증. 스트리밍 촉구서는 Edge Function에서 직접.
 import { ActionError, type Ctx, type Db, type Snapshot } from './actions.ts';
-import { aiExtract, aiNudge, aiProof, IMAGE_MIMES, noticeFacts, type AiEnv, type ImageMime } from './ai.ts';
+import { aiExtract, aiNudge, aiProof, aiReceipt, IMAGE_MIMES, noticeFacts, type AiEnv, type ImageMime } from './ai.ts';
 import { rowToDoc } from './domain/mapping.ts';
 import { addDays, kstToday } from './domain/dates.ts';
 import { promiseStage } from './domain/progress.ts';
@@ -63,6 +63,12 @@ export async function handleAi(db: Db, ctx: Ctx, env: AiEnv, b: Body) {
       if (!image) fail(400, 'IMAGE', '송금 완료 화면 캡처를 올려 주세요.');
       const { expected, remaining } = expectedAndRemaining(s);
       return aiProof(env, ctx.userId!, ctx.now, image!, expected, remaining);
+    }
+    case 'receipt': { // 여러 명 정산: 영수증 사진 → 총액·가게·날짜(약속을 만들기 전이라 로그인만 확인)
+      if (!ctx.userId) fail(401, 'LOGIN', '로그인이 필요해요.');
+      const image = cleanImage(b.image);
+      if (!image) fail(400, 'IMAGE', '영수증 사진을 올려 주세요.');
+      return aiReceipt(env, ctx.userId!, ctx.now, image!);
     }
     default:
       return fail(400, 'ACTION', '알 수 없는 AI 요청이에요.');
