@@ -196,3 +196,7 @@ nav.bottom .plus.on{color:#fff}
   --seal-tint:#2a1b1a;--seal-border:#5a2e27;--ok-tint:#172820;--ok-border:#2d5a40;--warn-tint:#2a2316;--warn-border:#5c4520;--blue-tint:#1b2036;--blue-border:#36447a;
   color-scheme:dark;}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.voice{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.rec-dot{width:9px;height:9px;border-radius:50%;background:#fff;display:inline-block;animation:recp 1s ease-in-out infinite}
+@keyframes recp{50%{opacity:.3}}
+@media (prefers-reduced-motion: reduce){.rec-dot{animation:none}}
