@@ -142,6 +142,7 @@ const browser = await chromium.launch();
   const ctx = await ctxFor(browser, A, [done]);
   const p = await ctx.newPage();
   await p.goto(BASE + '#/p/K7MX2QPA'); await p.waitForTimeout(800); await shot(p, '09-A-완료');
+  await p.locator('summary', { hasText: '약속증서' }).click(); await p.getByText('증서 파일 저장').click(); await p.waitForTimeout(600); await p.screenshot({ path: `${OUT}/20-인앱저장안내.png` }); console.log('📸', '20-인앱저장안내');
   await ctx.close();
 }
 { // 받을 돈·갚을 돈

@@ -511,7 +511,7 @@ async function downloadReceipt(det: DetailT) {
     payments: det.payments.filter((p) => p.confirmed_by_a === true).map((p) => ({ amount: p.amount, paid_on: p.paid_on, installment_no: p.installment_no, created_at: p.created_at })),
     done: { at: done.created_at, hash: done.hash }, chainOk, generatedAt: new Date(), flag: certFlag({ isDemo: doc.isDemo, legacy: det.legacy }),
   }, { serif, sans });
-  saveFile(`키프_${receiptTitle(doc.tpl).replace(/\s/g, '')}_${safeName(doc.title)}.pdf`, new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), 'application/pdf');
+  return saveFile(`키프_${receiptTitle(doc.tpl).replace(/\s/g, '')}_${safeName(doc.title)}.pdf`, new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), 'application/pdf');
 }
 
 function DoneCard({ det }: { det: DetailT }) {
@@ -535,7 +535,7 @@ function DoneCard({ det }: { det: DetailT }) {
       <canvas ref={ref} width={1080} height={1080} style={{ width: '100%', borderRadius: 12, marginTop: 6 }} />
       <button className="btn primary block" style={{ marginTop: 8 }} disabled={rBusy || !doneAt} onClick={async () => {
         setRBusy(true);
-        try { await downloadReceipt(det); toast(`${receiptTitle(doc.tpl)}를 저장했어요. 다운로드 폴더를 확인하세요.`); }
+        try { if (await downloadReceipt(det)) toast(`${receiptTitle(doc.tpl)}를 저장했어요. 다운로드 폴더를 확인하세요.`); }
         catch { toast('확인서를 만들지 못했어요. 인터넷 연결을 확인해 주세요.'); }
         finally { setRBusy(false); }
       }}>{rBusy ? <span className="spin" /> : `📄 ${receiptTitle(doc.tpl)} PDF 받기`}</button>
@@ -682,8 +682,7 @@ function CertCard({ det }: { det: DetailT }) {
     try {
       const { mod, inp, fonts } = await gather();
       const bytes = await mod.buildEvidencePdf(inp, fonts);
-      saveFile(`키프_증거묶음_${safeName(doc.title)}.pdf`, new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), 'application/pdf');
-      toast('PDF를 저장했어요. 다운로드 폴더를 확인하세요.');
+      if (saveFile(`키프_증거묶음_${safeName(doc.title)}.pdf`, new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), 'application/pdf')) toast('PDF를 저장했어요. 다운로드 폴더를 확인하세요.');
     } catch {
       toast('PDF를 만들지 못했어요. 인터넷 연결을 확인해 주세요.');
     } finally {
@@ -700,8 +699,7 @@ function CertCard({ det }: { det: DetailT }) {
       const plan = ecourtPlan(doc, det.events, det.payments, inp.proofs.length, docToday(doc));
       const files = await mod.buildEcourtFiles(inp, plan, fonts);
       const zip = zipSync(Object.fromEntries(files.map((f) => [f.name, [f.bytes, { level: 6 }]])) as Parameters<typeof zipSync>[0]);
-      saveFile(`키프_전자소송준비_${safeName(doc.title)}.zip`, new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), 'application/zip');
-      toast(`ZIP을 저장했어요. 증거목록과 ${plan.items.length}개 호증, 청구 내용 정리가 들어 있어요.`, 5000);
+      if (saveFile(`키프_전자소송준비_${safeName(doc.title)}.zip`, new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), 'application/zip')) toast(`ZIP을 저장했어요. 증거목록과 ${plan.items.length}개 호증, 청구 내용 정리가 들어 있어요.`, 5000);
     } catch {
       toast('묶음을 만들지 못했어요. 인터넷 연결을 확인해 주세요.');
     } finally {
@@ -717,8 +715,7 @@ function CertCard({ det }: { det: DetailT }) {
         meta = ev.parties.map((p) => ({ 역할: p.role === 'A' ? '작성자' : '상대방', 이름: p.display_name, 서명시각: p.signed_at ? stamp(String(p.signed_at)) : '-', '접속 IP(참고용)': p.signer_ip || '-', 기기: p.signer_ua || '-', 동의시각: p.consent_at ? stamp(String(p.consent_at)) : '-', 서명지문: p.signature_sha256 || '-' }));
       }
       const html = exportCertFile(doc, { sigImgA: sigImg(sigs.A), sigImgB: sigImg(sigs.B), events: withEvidence ? det.events : undefined, meta, flag: certFlag({ isDemo: doc.isDemo, legacy: det.legacy }) });
-      saveFile(`키프_${withEvidence ? '증거묶음' : '증서'}_${safeName(doc.title)}.html`, html, 'text/html');
-      toast('저장했어요. 다운로드 폴더를 확인하세요.');
+      if (saveFile(`키프_${withEvidence ? '증거묶음' : '증서'}_${safeName(doc.title)}.html`, html, 'text/html')) toast('저장했어요. 다운로드 폴더를 확인하세요.');
     } catch {
       toast('저장하지 못했어요.');
     }
