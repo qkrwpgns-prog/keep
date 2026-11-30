@@ -178,6 +178,22 @@ Claude API는 Edge Function `ai`에서만 호출하고, 키는 Supabase Secrets(
 - **증거 묶음 PDF**: 약속 화면 → 약속증서 → '증거 묶음 PDF'. 증서, 서명(획을 벡터로), 서명 메타데이터(시각·IP·기기·동의), 이벤트 해시 체인과 각 해시, 첨부 송금 캡처를 담습니다. 한글 폰트는 나눔명조·나눔고딕에서 파생한 Keep Serif/Sans(SIL OFL, `public/fonts`)를 내장합니다.
 - **캘린더**: 진행 중 약속 화면의 '캘린더에 기한 추가'로 .ics 파일을 받습니다(분할이면 남은 회차별, 전날 오전 9시 알림).
 
+## 데이터 백업과 복구
+
+`.github/workflows/backup.yml`이 매주 일요일 03:17(KST)에 DB 구조(`schema.sql`)와 데이터(`data.sql`: public·auth·storage 목록·private)를 내려받아 **AES-256으로 암호화**한 뒤 Actions 아티팩트로 90일 보관합니다. 저장소가 공개라 아티팩트를 다른 사람도 받을 수 있으므로, 암호 없이는 올리지 않고 실패하게 했습니다. Actions → '주간 DB 백업' → Run workflow로 바로 실행할 수도 있습니다.
+
+준비(무료): GitHub 저장소 Settings → Secrets and variables → Actions에 `BACKUP_PASSPHRASE`(20자 이상)를 추가합니다. **이 암호를 잃어버리면 백업을 풀 수 없으니** 비밀번호 관리자 등에 따로 보관하세요. `SUPABASE_ACCESS_TOKEN`·`SUPABASE_DB_PASSWORD`는 배포용으로 이미 있는 값을 씁니다.
+
+복구 순서:
+1. Actions 실행 결과에서 `keep-db-날짜` 아티팩트를 내려받아 압축을 풉니다(`.tar.gz.gpg`, `.sha256`).
+2. `BACKUP_PASSPHRASE='암호' scripts/restore-backup.sh keep-db-날짜.tar.gz.gpg` → 체크섬 확인 후 `restore-keep-db-날짜/`에 `schema.sql`·`data.sql`이 풀립니다.
+3. 새 Supabase 프로젝트(또는 로컬 DB)에 구조 → 데이터 순서로 넣습니다. 데이터는 트리거를 끈 채로 넣어야 증거 기록의 해시가 다시 계산되지 않습니다.
+   - `psql "<연결 문자열>" -f schema.sql`
+   - `psql "<연결 문자열>" --single-transaction -c 'SET session_replication_role = replica' -f data.sql`
+4. 넣은 뒤 앱의 '위변조 확인'이나 증거 PDF로 해시 사슬이 이어지는지 확인합니다.
+
+한계: Storage의 파일(서명 벡터 JSON, 송금 캡처)은 이 백업에 들어가지 않습니다. 서명 파일의 SHA-256 지문은 DB에 남아 있어 증서 확인코드 검증은 되지만, 서명 그림 자체는 복구되지 않습니다.
+
 ## 이전 버전 데이터 옮기기
 주소가 `ulsang4-dev.github.io` → `qkrwpgns-prog.github.io`로 바뀌어 예전 브라우저 저장소는 자동으로 넘어오지 않습니다.
 1. 예전 주소에서 홈 아래 **백업 저장** → JSON 파일 저장
