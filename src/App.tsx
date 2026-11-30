@@ -9,6 +9,7 @@ import { Group } from './features/Group';
 import { Privacy } from './features/Privacy';
 import { Terms } from './features/Terms';
 import { Try } from './features/Try';
+import { AskNew, AskView } from './features/Ask';
 import { Admin } from './features/Admin';
 import { Money } from './features/Money';
 import { OfflineBanner } from './components/OfflineBanner';
@@ -44,6 +45,8 @@ export function App() {
           {route.name === 'privacy' && <Privacy />}
           {route.name === 'terms' && <Terms />}
           {route.name === 'try' && <Try />}
+          {route.name === 'ask' && <AskNew />}
+          {route.name === 'askView' && <AskView code={route.code} key={route.code} />}
           {route.name === 'admin' && <Admin />}
           {route.name === 'money' && <Money />}
         </main>

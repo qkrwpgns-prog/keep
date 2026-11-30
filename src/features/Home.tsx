@@ -75,6 +75,7 @@ export function Home() {
       {auth.userId && <PushNudgeCard userId={auth.userId} />}
       {auth.userId && money && <MoneyCard s={money} />}
       <button className="btn seal block" onClick={() => go('/new')}>{hasDraft ? '쓰던 약속 이어서 쓰기' : '＋ 새 약속 만들기'}</button>
+      <button className="btn block ghost" style={{ marginTop: 6 }} onClick={() => go('/ask')}>빌리는 쪽이에요 · 먼저 요청하기</button>
       {!auth.ready ? null : !auth.userId ? (
         <div className="card flat" style={{ marginTop: 14 }}>
           <button className="btn primary block" style={{ marginBottom: 12 }} onClick={() => go('/try')}>로그인 없이 1분 체험하기</button>
