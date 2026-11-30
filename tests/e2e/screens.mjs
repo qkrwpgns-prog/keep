@@ -173,4 +173,18 @@ const browser = await chromium.launch();
   await p.getByText('상대가 받으면 어떻게').click(); await p.getByText('기한이 지나면?').click(); await shot(p, '23-체험-재촉');
   await ctx.close();
 }
+{ // 다크 모드
+  const ctx = await ctxFor(browser, B, [promise()]);
+  await ctx.route('**/functions/v1/promise-action', (route) => {
+    const body = JSON.parse(route.request().postData() || '{}');
+    route.fulfill({ json: body.action === 'pay_info' ? { toss: 'keep_jh', kakao: null } : { A: SIG, B: SIG } });
+  });
+  const p = await ctx.newPage();
+  await p.emulateMedia({ colorScheme: 'dark' });
+  await p.goto(BASE + '#/'); await p.waitForTimeout(500); await shot(p, '24-다크-홈');
+  await p.goto(BASE + '#/p/K7MX2QPA'); await p.waitForTimeout(600); await shot(p, '25-다크-진행중');
+  await p.goto(BASE + '#/settings'); await p.waitForTimeout(500); await shot(p, '26-다크-설정');
+  await p.goto(BASE + '#/new'); await p.waitForTimeout(300); await shot(p, '27-다크-새약속');
+  await ctx.close();
+}
 await browser.close();
