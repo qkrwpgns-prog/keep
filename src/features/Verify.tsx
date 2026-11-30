@@ -109,7 +109,7 @@ export function Verify() {
       <div className="card">
         <h2>내 계정의 증서 검사</h2>
         {!auth.userId ? <p className="faint">로그인하면 내 증서를 서버 기록과 대조해 검사할 수 있어요.</p> : mine.length ? (<>
-          <select className="i" value={pick} onChange={(e) => setPick(e.target.value)}>
+          <select aria-label="검사할 약속 고르기" className="i" value={pick} onChange={(e) => setPick(e.target.value)}>
             <option value="">약속 선택</option>
             {mine.map((x) => <option key={x.doc.id} value={x.doc.code}>{x.doc.title} · {shortCode(x.doc.currentHash)}</option>)}
           </select>

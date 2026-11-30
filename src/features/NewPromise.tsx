@@ -207,7 +207,7 @@ export function NewPromise({ editCode }: { editCode?: string }) {
           {TEMPLATE_KEYS.map((k) => <button key={k} className={'tpl ' + (d.tpl === k ? 'on' : '')} onClick={() => up({ tpl: k })}><b>{TPL[k].name}</b><span>{TPL[k].desc}</span></button>)}
         </div>
         <label className="f">내 이름 (작성자)</label>
-        <input className="i" value={d.myName} onChange={(e) => up({ myName: e.target.value })} placeholder="실명을 적으면 증서에 그대로 들어가요" />
+        <input aria-label="내 이름 (작성자)" className="i" value={d.myName} onChange={(e) => up({ myName: e.target.value })} placeholder="실명을 적으면 증서에 그대로 들어가요" />
         <label className="f">입력 방식</label>
         <div className="seg">
           {([['text', '대화 붙여넣기'], ['manual', '직접 입력']] as const).map(([k, l]) => <button key={k} className={d.inputMode === k ? 'on' : ''} onClick={() => up({ inputMode: k })}>{l}</button>)}
@@ -215,7 +215,7 @@ export function NewPromise({ editCode }: { editCode?: string }) {
         {d.inputMode === 'text' ? (
           <>
             <label className="f">약속이 담긴 대화나 메모<em>*</em></label>
-            <textarea className="i" value={d.raw} onChange={(e) => up({ raw: e.target.value })} placeholder={'카톡 대화를 그대로 붙여넣거나, 키보드의 🎤 버튼으로 말해 보세요.\n예) 민수: 다음 달 15일에 30만원 계좌로 보낼게!'} />
+            <textarea aria-label="약속이 담긴 대화나 메모" className="i" value={d.raw} onChange={(e) => up({ raw: e.target.value })} placeholder={'카톡 대화를 그대로 붙여넣거나, 키보드의 🎤 버튼으로 말해 보세요.\n예) 민수: 다음 달 15일에 30만원 계좌로 보낼게!'} />
             <div className="row between" style={{ marginTop: 6 }}>
               <span className="faint">{auth.userId ? 'AI가 금액·날짜·이름·방법을 찾아 빈칸을 채워요. 이때 대화·캡처가 AI 처리를 위해 미국 Anthropic으로 전송돼요.' : '금액·날짜·이름·방법을 찾아 빈칸을 채워요. 로그인하면 AI가 더 꼼꼼히 정리해요.'}</span>
             </div>
@@ -256,28 +256,28 @@ export function NewPromise({ editCode }: { editCode?: string }) {
             {TEMPLATE_KEYS.map((k) => <button key={k} className={d.tpl === k ? 'on' : ''} style={{ fontSize: 12 }} onClick={() => up({ tpl: k as TemplateKey })}>{TPL[k].name.replace(/ .*/, '')}</button>)}
           </div>
           <label className="f">제목</label>
-          <input className="i" value={f.title} onChange={(e) => upF('title', e.target.value)} placeholder="예: 민수 월세 30만원" maxLength={80} />
+          <input aria-label="제목" className="i" value={f.title} onChange={(e) => upF('title', e.target.value)} placeholder="예: 민수 월세 30만원" maxLength={80} />
           {d.tpl === 'split' && !d.editId && (
             <label className="check" style={{ marginBottom: 6 }}><input type="checkbox" checked={!!g} onChange={(e) => upG({ on: e.target.checked })} /> 여러 명에게 한 번에 (총액을 나눠 멤버별 확인서 만들기)</label>
           )}
           {g ? (<>
             <label className="f">{T.a} (나)<em>*</em></label>
-            <input className="i" value={d.f.aName} onChange={(e) => upF('aName', e.target.value)} maxLength={40} />
+            <input aria-label={`${T.a} (나)`} className="i" value={d.f.aName} onChange={(e) => upF('aName', e.target.value)} maxLength={40} />
             <label className="f">총액 (원)<em>*</em></label>
-            <input className="i" inputMode="numeric" value={g.total} onChange={(e) => upG({ total: e.target.value.replace(/[^\d]/g, '') })} placeholder="240000" />
+            <input aria-label="총액 (원)" className="i" inputMode="numeric" value={g.total} onChange={(e) => upG({ total: e.target.value.replace(/[^\d]/g, '') })} placeholder="240000" />
             <label className="f">정산할 사람 (쉼표나 줄바꿈으로 구분, 최대 20명)<em>*</em></label>
-            <textarea className="i" style={{ minHeight: 70 }} value={g.members} onChange={(e) => upG({ members: e.target.value })} placeholder={'오태양, 김하늘, 최수빈'} />
+            <textarea aria-label="정산할 사람 (쉼표나 줄바꿈으로 구분, 최대 20명)" className="i" style={{ minHeight: 70 }} value={g.members} onChange={(e) => upG({ members: e.target.value })} placeholder={'오태양, 김하늘, 최수빈'} />
             <label className="check"><input type="checkbox" checked={g.includeSelf} onChange={(e) => upG({ includeSelf: e.target.checked })} /> 나도 같이 나눠 내요 (내 몫 {won(shares.mine) || '-'})</label>
             {members.length > 0 && num(g.total) > 0 && <div className="quote" style={{ marginTop: 8 }}>{members.map((m, i) => `${m} ${won(shares.each[i])}`).join('\n')}</div>}
           </>) : (
           <div className="two">
-            <div><label className="f">{T.a} (나)<em>*</em></label><input className="i" value={f.aName} onChange={(e) => upF('aName', e.target.value)} maxLength={40} /></div>
-            <div><label className="f">{T.b} (상대)<em>*</em></label><input className="i" value={f.bName} onChange={(e) => upF('bName', e.target.value)} maxLength={40} /></div>
+            <div><label className="f">{T.a} (나)<em>*</em></label><input aria-label={`${T.a} (나)`} className="i" value={f.aName} onChange={(e) => upF('aName', e.target.value)} maxLength={40} /></div>
+            <div><label className="f">{T.b} (상대)<em>*</em></label><input aria-label={`${T.b} (상대)`} className="i" value={f.bName} onChange={(e) => upF('bName', e.target.value)} maxLength={40} /></div>
           </div>
           )}
           {!g && (<>
             <label className="f">상대 이메일 (선택)</label>
-            <input className="i" type="email" inputMode="email" value={f.bEmail || ''} onChange={(e) => upF('bEmail', e.target.value)} placeholder="적으면 이 이메일로 로그인한 사람만 서명할 수 있어요" maxLength={200} />
+            <input aria-label="상대 이메일 (선택)" className="i" type="email" inputMode="email" value={f.bEmail || ''} onChange={(e) => upF('bEmail', e.target.value)} placeholder="적으면 이 이메일로 로그인한 사람만 서명할 수 있어요" maxLength={200} />
             <div className="faint" style={{ marginTop: 4 }}>링크가 단톡방 등에 잘못 퍼져도 다른 사람이 서명하지 못하게 막아요. 비워 두면 링크를 받은 사람이 서명해요.</div>
           </>)}
           {kind === 'money' && !g && (
@@ -287,41 +287,41 @@ export function NewPromise({ editCode }: { editCode?: string }) {
             <div className="card flat" style={{ margin: '8px 0 0' }}>
               <div className="seg" style={{ marginBottom: 8 }}>{([['month', '매달'], ['week', '매주']] as const).map(([k, t]) => <button key={k} type="button" className={rp.every === k ? 'on' : ''} onClick={() => upR({ every: k })}>{t}</button>)}</div>
               <div className="two">
-                <div><label className="f">회당 금액 (원)<em>*</em></label><input className="i" inputMode="numeric" value={rp.per} onChange={(e) => upR({ per: e.target.value.replace(/[^\d]/g, '') })} placeholder="50000" /></div>
-                <div><label className="f">횟수<em>*</em></label><input className="i" inputMode="numeric" value={rp.count} onChange={(e) => upR({ count: e.target.value.replace(/[^\d]/g, '').slice(0, 2) })} placeholder="6" /></div>
+                <div><label className="f">회당 금액 (원)<em>*</em></label><input aria-label="회당 금액 (원)" className="i" inputMode="numeric" value={rp.per} onChange={(e) => upR({ per: e.target.value.replace(/[^\d]/g, '') })} placeholder="50000" /></div>
+                <div><label className="f">횟수<em>*</em></label><input aria-label="횟수" className="i" inputMode="numeric" value={rp.count} onChange={(e) => upR({ count: e.target.value.replace(/[^\d]/g, '').slice(0, 2) })} placeholder="6" /></div>
               </div>
-              <label className="f">첫 날짜<em>*</em></label><input className="i" type="date" value={rp.first} onChange={(e) => upR({ first: e.target.value })} />
+              <label className="f">첫 날짜<em>*</em></label><input aria-label="첫 날짜" className="i" type="date" value={rp.first} onChange={(e) => upR({ first: e.target.value })} />
               {rpErr ? <div className="faint" style={{ marginTop: 6 }}>{rpErr}</div> : <div style={{ marginTop: 8 }}><b>{describeRepeat(rpPlan)}</b><div className="faint">총 {won(effAmount)} · 마지막 {korDate(effDeadline)} · 회차마다 3일 전·당일 알림</div></div>}
             </div>
           )}
           {kind === 'money' && !g && !rp && (
             <>
               <label className="f">{T.what} (원)<em>*</em></label>
-              <input className="i" inputMode="numeric" value={f.amount} onChange={(e) => upF('amount', e.target.value.replace(/[^\d]/g, ''))} placeholder="300000" />
+              <input aria-label={`${T.what} (원)`} className="i" inputMode="numeric" value={f.amount} onChange={(e) => upF('amount', e.target.value.replace(/[^\d]/g, ''))} placeholder="300000" />
               {num(f.amount) > 0 && <div className="faint" style={{ marginTop: 4 }}>금 {hangulAmount(num(f.amount))}원정</div>}
             </>
           )}
-          {kind === 'item' && (<><label className="f">{T.what}<em>*</em></label><input className="i" value={f.item} onChange={(e) => upF('item', e.target.value)} placeholder="예: 닌텐도 스위치 OLED (케이스 포함)" maxLength={200} /></>)}
-          {kind === 'task' && (<><label className="f">{T.what}<em>*</em></label><textarea className="i" style={{ minHeight: 80 }} value={f.task} onChange={(e) => upF('task', e.target.value)} placeholder="예: 발표 자료 5~8장 작성 후 공유" maxLength={500} /></>)}
+          {kind === 'item' && (<><label className="f">{T.what}<em>*</em></label><input aria-label={`${T.what}`} className="i" value={f.item} onChange={(e) => upF('item', e.target.value)} placeholder="예: 닌텐도 스위치 OLED (케이스 포함)" maxLength={200} /></>)}
+          {kind === 'task' && (<><label className="f">{T.what}<em>*</em></label><textarea aria-label={`${T.what}`} className="i" style={{ minHeight: 80 }} value={f.task} onChange={(e) => upF('task', e.target.value)} placeholder="예: 발표 자료 5~8장 작성 후 공유" maxLength={500} /></>)}
           {d.tpl === 'loan' && (
             <>
               <div className="two">
-                <div><label className="f">이자 (연 %, 선택)</label><input className="i" inputMode="decimal" value={f.interestRate} onChange={(e) => upF('interestRate', e.target.value.replace(/[^\d.]/g, ''))} placeholder="없음" /></div>
-                <div><label className="f">연체이자 (연 %, 선택)</label><input className="i" inputMode="decimal" value={f.lateInterestRate} onChange={(e) => upF('lateInterestRate', e.target.value.replace(/[^\d.]/g, ''))} placeholder="없음" /></div>
+                <div><label className="f">이자 (연 %, 선택)</label><input aria-label="이자 (연 %, 선택)" className="i" inputMode="decimal" value={f.interestRate} onChange={(e) => upF('interestRate', e.target.value.replace(/[^\d.]/g, ''))} placeholder="없음" /></div>
+                <div><label className="f">연체이자 (연 %, 선택)</label><input aria-label="연체이자 (연 %, 선택)" className="i" inputMode="decimal" value={f.lateInterestRate} onChange={(e) => upF('lateInterestRate', e.target.value.replace(/[^\d.]/g, ''))} placeholder="없음" /></div>
               </div>
               {!rateCheck.ok ? <div className="err">{rateCheck.error}</div> : rateCheck.notice ? <div className="notice">{rateCheck.notice}</div> : <div className="faint" style={{ marginTop: 4 }}>이자·연체이자는 이자제한법에 따라 연 {MAX_INTEREST_RATE}%까지만 적을 수 있어요.</div>}
             </>
           )}
           <div className="two">
             {rp ? <div><label className="f">{T.due}</label><div className="i" style={{ display: 'flex', alignItems: 'center' }}>{rpPlan.length ? korDate(effDeadline) : '-'}</div></div>
-              : <div><label className="f">{T.due}<em>*</em></label><input className="i" type="date" value={f.deadline} onChange={(e) => upF('deadline', e.target.value)} /></div>}
-            <div><label className="f">{T.how}</label><input className="i" value={f.method} onChange={(e) => upF('method', e.target.value)} placeholder="계좌이체" maxLength={100} /></div>
+              : <div><label className="f">{T.due}<em>*</em></label><input aria-label={`${T.due}`} className="i" type="date" value={f.deadline} onChange={(e) => upF('deadline', e.target.value)} /></div>}
+            <div><label className="f">{T.how}</label><input aria-label={`${T.how}`} className="i" value={f.method} onChange={(e) => upF('method', e.target.value)} placeholder="계좌이체" maxLength={100} /></div>
           </div>
-          {kind === 'money' && (<><label className="f">받을 계좌 (선택)</label><input className="i" value={f.repayAccount} onChange={(e) => upF('repayAccount', e.target.value)} placeholder="예: 국민 123-456-789012" maxLength={80} /><div className="faint" style={{ marginTop: 4 }}>증서와 화면에는 가운데 숫자를 가려서 보여줘요.</div></>)}
+          {kind === 'money' && (<><label className="f">받을 계좌 (선택)</label><input aria-label="받을 계좌 (선택)" className="i" value={f.repayAccount} onChange={(e) => upF('repayAccount', e.target.value)} placeholder="예: 국민 123-456-789012" maxLength={80} /><div className="faint" style={{ marginTop: 4 }}>증서와 화면에는 가운데 숫자를 가려서 보여줘요.</div></>)}
           <label className="f">어겼을 때 (선택)</label>
-          <input className="i" value={f.penalty} onChange={(e) => upF('penalty', e.target.value)} placeholder="예: 늦으면 밥 한 번 사기" maxLength={200} />
+          <input aria-label="어겼을 때 (선택)" className="i" value={f.penalty} onChange={(e) => upF('penalty', e.target.value)} placeholder="예: 늦으면 밥 한 번 사기" maxLength={200} />
           <label className="f">특약·메모 (선택)</label>
-          <input className="i" value={f.memo} onChange={(e) => upF('memo', e.target.value)} maxLength={500} />
+          <input aria-label="특약·메모 (선택)" className="i" value={f.memo} onChange={(e) => upF('memo', e.target.value)} maxLength={500} />
         </div>
         <div className="row">
           {!d.editId && <button className="btn" onClick={() => up({ step: 1 })}>이전</button>}
