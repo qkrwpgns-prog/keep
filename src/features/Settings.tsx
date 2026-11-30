@@ -8,6 +8,7 @@ import { LoginSheet } from '../components/LoginSheet';
 import { currentSubscription, disablePush, enablePush, pushSupport } from '../lib/push';
 import { PushGuide } from '../components/PushGuide';
 import { setDemoMode, useDemoMode } from '../lib/demo';
+import { getTheme, setTheme, type ThemePref } from '../lib/theme';
 import { cleanKakaoUrl, cleanTossId } from '@domain/pay.ts';
 
 const LEGACY_KEY = 'keep.web.v1';
@@ -39,6 +40,7 @@ export function Settings() {
   const [kakao, setKakao] = useState('');
   const [payLoaded, setPayLoaded] = useState(false);
   const [hour, setHour] = useState(9);
+  const [theme, setThemeState] = useState<ThemePref>(() => getTheme());
   const saveHour = async (h: number) => {
     const prev = hour;
     setHour(h);
@@ -182,6 +184,16 @@ export function Settings() {
         <div className="row between"><span className="muted">오늘 AI 사용</span><b>{aiUse.used}/{aiUse.limit}회</b></div>
         <p className="muted" style={{ marginTop: 6, fontSize: 13 }}>{aiUse.globalFull ? '오늘은 키프 전체 AI 사용량이 다 찼어요. 기본 방식(규칙·템플릿)으로 채워지고, 내일 0시(한국 시간)에 다시 쓸 수 있어요.' : '한도를 넘으면 AI 대신 기본 방식(규칙·템플릿)으로 채워져요. 매일 0시(한국 시간)에 초기화돼요.'}</p>
       </div>}
+
+      <div className="card">
+        <h2>화면 테마</h2>
+        <div className="seg" role="radiogroup" aria-label="화면 테마">
+          {([['system', '기기 설정'], ['light', '밝게'], ['dark', '어둡게']] as const).map(([k, t]) => (
+            <button key={k} role="radio" aria-checked={theme === k} className={theme === k ? 'on' : ''} onClick={() => { setTheme(k); setThemeState(k); }}>{t}</button>
+          ))}
+        </div>
+        <p className="faint" style={{ marginTop: 6 }}>약속증서는 종이 문서처럼 보이도록 어두운 테마에서도 밝게 보여요.</p>
+      </div>
 
       <div className="card">
         <h2>송금 받을 링크 (선택)</h2>

@@ -572,7 +572,7 @@ function LedgerCard({ det, run, busy }: { det: DetailT; run: Run; busy: boolean 
   return (
     <div className="card">
       <div className="row between"><h2 style={{ margin: 0 }}>상환 장부</h2><span className="faint">{Math.round(l.ratio * 100)}%</span></div>
-      <div style={{ height: 10, borderRadius: 6, background: '#e4ddd1', margin: '10px 0 6px', overflow: 'hidden' }} role="progressbar" aria-valuenow={Math.round(l.ratio * 100)} aria-valuemin={0} aria-valuemax={100}>
+      <div style={{ height: 10, borderRadius: 6, background: 'var(--track)', margin: '10px 0 6px', overflow: 'hidden' }} role="progressbar" aria-valuenow={Math.round(l.ratio * 100)} aria-valuemin={0} aria-valuemax={100}>
         <div style={{ width: `${l.ratio * 100}%`, height: '100%', background: 'var(--ok)', transition: 'width .3s' }} />
       </div>
       <div className="row between"><span>받은 금액 <b>{won(l.paid)}</b></span><span>남은 금액 <b style={l.remaining ? { color: 'var(--seal)' } : undefined}>{won(l.remaining)}</b></span></div>
