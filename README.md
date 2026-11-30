@@ -187,7 +187,9 @@ Claude API는 Edge Function `ai`에서만 호출하고, 키는 Supabase Secrets(
 복구 순서:
 1. Actions 실행 결과에서 `keep-db-날짜` 아티팩트를 내려받아 압축을 풉니다(`.tar.gz.gpg`, `.sha256`).
 2. `BACKUP_PASSPHRASE='암호' scripts/restore-backup.sh keep-db-날짜.tar.gz.gpg` → 체크섬 확인 후 `restore-keep-db-날짜/`에 `schema.sql`·`data.sql`이 풀립니다.
-3. 새 Supabase 프로젝트(또는 로컬 DB)에 `psql "<연결 문자열>" -f schema.sql` 다음 `psql "<연결 문자열>" -f data.sql` 순서로 넣습니다. 데이터 파일은 트리거를 끈 채로 넣어 증거 기록의 해시가 다시 계산되지 않습니다.
+3. 새 Supabase 프로젝트(또는 로컬 DB)에 구조 → 데이터 순서로 넣습니다. 데이터는 트리거를 끈 채로 넣어야 증거 기록의 해시가 다시 계산되지 않습니다.
+   - `psql "<연결 문자열>" -f schema.sql`
+   - `psql "<연결 문자열>" --single-transaction -c 'SET session_replication_role = replica' -f data.sql`
 4. 넣은 뒤 앱의 '위변조 확인'이나 증거 PDF로 해시 사슬이 이어지는지 확인합니다.
 
 한계: Storage의 파일(서명 벡터 JSON, 송금 캡처)은 이 백업에 들어가지 않습니다. 서명 파일의 SHA-256 지문은 DB에 남아 있어 증서 확인코드 검증은 되지만, 서명 그림 자체는 복구되지 않습니다.
