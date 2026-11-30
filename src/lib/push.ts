@@ -1,20 +1,19 @@
 // Web Push 구독 (iOS는 홈 화면에 설치한 앱에서만 가능)
 import { supabase } from './supabase';
-import { isIOS, isKakaoInApp } from './share';
+import { pushSupportFor, type PushSupport } from './pushSupport';
+export { iosVersion, type PushSupport } from './pushSupport';
 
 const VAPID = import.meta.env.VITE_VAPID_PUBLIC_KEY || '';
 
 export const isStandalone = () =>
   window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
-export type PushSupport = 'ok' | 'no-key' | 'kakao' | 'ios-install' | 'unsupported' | 'denied';
 export function pushSupport(): PushSupport {
-  if (!VAPID) return 'no-key';
-  if (isKakaoInApp()) return 'kakao';
-  if (isIOS() && !isStandalone()) return 'ios-install';
-  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'unsupported';
-  if (Notification.permission === 'denied') return 'denied';
-  return 'ok';
+  return pushSupportFor({
+    ua: navigator.userAgent, standalone: isStandalone(), vapid: !!VAPID,
+    hasSW: 'serviceWorker' in navigator, hasPush: 'PushManager' in window,
+    permission: 'Notification' in window ? Notification.permission : null,
+  });
 }
 
 const b64ToBytes = (b64: string) => {

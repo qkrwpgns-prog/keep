@@ -29,8 +29,8 @@ async function shot(page, name) {
   console.log('📸', name);
 }
 
-async function ctxFor(browser, user, rows) {
-  const ctx = await browser.newContext({ viewport: { width: 375, height: 760 }, userAgent: UA, deviceScaleFactor: 1, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+async function ctxFor(browser, user, rows, ua = UA) {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 760 }, userAgent: ua, deviceScaleFactor: 1, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
   if (user) {
     const exp = Math.floor(Date.now() / 1000) + 3600;
     const tok = 'h.' + Buffer.from(JSON.stringify({ sub: user, exp, role: 'authenticated' })).toString('base64url') + '.s';
@@ -157,6 +157,13 @@ const browser = await chromium.launch();
   const p = await ctx.newPage();
   await p.goto(BASE + '#/'); await p.waitForTimeout(500); await shot(p, '18-홈-돈현황');
   await p.goto(BASE + '#/money'); await p.waitForTimeout(500); await shot(p, '19-받을돈갚을돈');
+  await ctx.close();
+}
+{ // 아이폰 사파리(홈 화면 앱 아님): 홈 위쪽 알림 안내
+  const SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+  const ctx = await ctxFor(browser, A, [promise()], SAFARI);
+  const p = await ctx.newPage();
+  await p.goto(BASE + '#/'); await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/21-아이폰알림안내.png` }); console.log('📸', '21-아이폰알림안내');
   await ctx.close();
 }
 await browser.close();
