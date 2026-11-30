@@ -46,6 +46,7 @@ export function LoginSheet({ reason, onClose }: { reason: string; onClose: () =>
         <p className="muted">{reason}</p>
         <p className="faint" style={{ margin: '4px 0 10px' }}>이메일로 받은 인증 코드를 입력하면 로그인돼요. 처음이면 자동으로 가입돼요.{isKakaoInApp() ? ' 카카오톡 안에서도 이 화면을 벗어나지 않고 로그인할 수 있어요.' : ''}</p>
         <LoginForm onDone={onClose} />
+        <p className="faint" style={{ marginTop: 6, fontSize: 12 }}>로그인하면 <a href="#/terms">이용약관</a>과 <a href="#/privacy">개인정보 처리 안내</a>에 동의하는 것으로 봐요.</p>
         <button className="btn ghost block" style={{ marginTop: 10 }} onClick={onClose}>닫기</button>
       </div>
     </div>
