@@ -166,4 +166,11 @@ const browser = await chromium.launch();
   await p.goto(BASE + '#/'); await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/21-아이폰알림안내.png` }); console.log('📸', '21-아이폰알림안내');
   await ctx.close();
 }
+{ // 로그인 없이 체험
+  const ctx = await ctxFor(browser, null, []);
+  const p = await ctx.newPage();
+  await p.goto(BASE + '#/try'); await p.waitForTimeout(300); await p.getByText('이 대화로 증서 만들기').click(); await shot(p, '22-체험-증서');
+  await p.getByText('상대가 받으면 어떻게').click(); await p.getByText('기한이 지나면?').click(); await shot(p, '23-체험-재촉');
+  await ctx.close();
+}
 await browser.close();

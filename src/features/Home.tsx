@@ -77,6 +77,7 @@ export function Home() {
       <button className="btn seal block" onClick={() => go('/new')}>{hasDraft ? '쓰던 약속 이어서 쓰기' : '＋ 새 약속 만들기'}</button>
       {!auth.ready ? null : !auth.userId ? (
         <div className="card flat" style={{ marginTop: 14 }}>
+          <button className="btn primary block" style={{ marginBottom: 12 }} onClick={() => go('/try')}>로그인 없이 1분 체험하기</button>
           <h3>로그인하면 내 약속이 보여요</h3>
           <p className="muted">로그인 없이도 증서 초안까지 쓸 수 있어요. 서명할 때 로그인하면 어느 브라우저에서나 같은 약속을 볼 수 있어요.</p>
           <button className="btn block" onClick={() => setLogin(true)}>로그인</button>
@@ -86,7 +87,7 @@ export function Home() {
           {hasLegacyLocal() && <div className="card blue flat"><b>이 기기에 이전 버전 약속이 있어요</b><p className="muted">설정에서 계정으로 가져올 수 있어요.</p><button className="btn small" onClick={() => go('/settings')}>가져오기</button></div>}
           {err && <div className="card warn flat">{err}</div>}
           {items === null && <div className="empty"><span className="spin" /></div>}
-          {items && all.length === 0 && <div className="empty"><div className="sealmark" style={{ margin: '0 auto 12px', width: 46, height: 46, fontSize: 24 }}>約</div>아직 기록한 약속이 없어요.<br />친구와의 약속 하나를 증서로 남겨 보세요.</div>}
+          {items && all.length === 0 && <div className="empty"><div className="sealmark" style={{ margin: '0 auto 12px', width: 46, height: 46, fontSize: 24 }}>約</div>아직 기록한 약속이 없어요.<br />친구와의 약속 하나를 증서로 남겨 보세요.<br /><button className="btn small" style={{ marginTop: 10 }} onClick={() => go('/try')}>어떻게 쓰는지 1분 체험</button></div>}
           {all.map(row)}
         </div>
       )}
