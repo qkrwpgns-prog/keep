@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { useToast } from '../lib/toast';
 import { go } from '../lib/router';
+import { saveFile } from '../lib/share';
 import { LoginSheet } from '../components/LoginSheet';
 import { currentSubscription, disablePush, enablePush, pushSupport } from '../lib/push';
 import { PushGuide } from '../components/PushGuide';
@@ -41,6 +42,7 @@ export function Settings() {
   const [payLoaded, setPayLoaded] = useState(false);
   const [hour, setHour] = useState(9);
   const [theme, setThemeState] = useState<ThemePref>(() => getTheme());
+  const [exporting, setExporting] = useState('');
   const saveHour = async (h: number) => {
     const prev = hour;
     setHour(h);
@@ -184,6 +186,21 @@ export function Settings() {
         <div className="row between"><span className="muted">오늘 AI 사용</span><b>{aiUse.used}/{aiUse.limit}회</b></div>
         <p className="muted" style={{ marginTop: 6, fontSize: 13 }}>{aiUse.globalFull ? '오늘은 키프 전체 AI 사용량이 다 찼어요. 기본 방식(규칙·템플릿)으로 채워지고, 내일 0시(한국 시간)에 다시 쓸 수 있어요.' : '한도를 넘으면 AI 대신 기본 방식(규칙·템플릿)으로 채워져요. 매일 0시(한국 시간)에 초기화돼요.'}</p>
       </div>}
+
+      <div className="card">
+        <h2>내 기록 내보내기</h2>
+        <p className="muted">내 약속 전부를 ZIP 하나로 받아요. 엑셀로 여는 약속 목록(CSV), 양쪽이 서명한 증서 파일(위변조 확인 가능), 증거 기록까지 들어 있는 원본 데이터(JSON)예요. 탈퇴하기 전 보관용으로도 쓰세요.</p>
+        <button className="btn block" disabled={exporting !== ''} onClick={async () => {
+          setExporting('준비하는 중…');
+          try {
+            const { exportAllRecords } = await import('../lib/exportAll');
+            const r = await exportAllRecords(auth.userId!, setExporting);
+            if (saveFile(r.name, r.blob, 'application/zip')) toast(`약속 ${r.count}건을 내보냈어요. 다운로드 폴더를 확인하세요.`, 5000);
+          } catch (e) { toast((e as Error).message || '내보내지 못했어요.'); }
+          finally { setExporting(''); }
+        }}>{exporting ? <><span className="spin" /> {exporting}</> : '내 기록 전부 내려받기 (ZIP)'}</button>
+        <p className="faint" style={{ marginTop: 6 }}>이름·계좌 같은 개인정보가 들어 있으니 안전한 곳에 보관하세요.</p>
+      </div>
 
       <div className="card">
         <h2>화면 테마</h2>

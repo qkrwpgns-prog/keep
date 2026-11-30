@@ -1,0 +1,25 @@
+// 내 기록 내보내기 확인: 설정에서 ZIP을 받아 안의 파일(CSV·증서·JSON·안내)을 검사(가짜 서버)
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { A, BASE, ctxFor, promise } from './mock.mjs';
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PW_PATH || 'playwright');
+const { unzipSync, strFromU8 } = require('fflate');
+const OUT = process.argv[2] || '.';
+const CHROME = 'Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36';
+const browser = await chromium.launch();
+const ctx = await ctxFor(browser, A, [promise({ _payments: [{ id: 'pay1', promise_id: 'aaaaaaaa-0000-4000-8000-000000000001', amount: 100000, confirmed_by_a: true, created_at: new Date().toISOString() }] })], CHROME);
+const p = await ctx.newPage();
+await p.goto(BASE + '#/settings'); await p.waitForTimeout(600);
+const [dl] = await Promise.all([p.waitForEvent('download'), p.getByText('내 기록 전부 내려받기 (ZIP)').click()]);
+const path = `${OUT}/${dl.suggestedFilename()}`;
+await dl.saveAs(path);
+await browser.close();
+const files = unzipSync(new Uint8Array(readFileSync(path)));
+const names = Object.keys(files);
+console.log(dl.suggestedFilename(), names);
+const csv = strFromU8(files['약속목록.csv']);
+console.log(csv.split('\r\n').slice(0, 2).join('\n'));
+const cert = names.find((n) => n.startsWith('증서/'));
+const ok = csv.includes('K7MX2QPA') && csv.includes('100000,200000') && cert && strFromU8(files[cert]).includes('"app":"keep"') && JSON.parse(strFromU8(files['원본데이터.json'])).count === 1;
+process.exit(ok ? 0 : 1);
