@@ -13,7 +13,7 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.ts',
       registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      injectRegister: false, // main.tsx에서 직접 등록(새 버전을 바로 적용하고 주기적으로 확인)
       injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'], globIgnores: ['legacy/**', '**/evidencePdf-*.js'] },
       manifest: {
         name: '키프 Keep — 약속을 기록하고 지키게 돕는다',

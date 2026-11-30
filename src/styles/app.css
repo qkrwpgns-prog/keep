@@ -200,3 +200,4 @@ nav.bottom .plus.on{color:#fff}
 .rec-dot{width:9px;height:9px;border-radius:50%;background:#fff;display:inline-block;animation:recp 1s ease-in-out infinite}
 @keyframes recp{50%{opacity:.3}}
 @media (prefers-reduced-motion: reduce){.rec-dot{animation:none}}
+.linklike{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font:inherit;cursor:pointer}

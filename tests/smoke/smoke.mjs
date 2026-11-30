@@ -51,11 +51,19 @@ const kstPlus = (d) => new Date(Date.now() + 9 * 3600e3 + d * 864e5).toISOString
 
 let ok = false;
 try {
-  await step('웹앱 열림', async () => {
-    const r = await fetch(SITE, { redirect: 'follow' });
-    const html = await r.text();
-    expect(r.ok, `HTTP ${r.status}`);
-    expect(html.includes('키프'), '페이지에 키프가 없어요');
+  await step('웹앱 열림·새 버전 반영', async () => {
+    // Pages 반영이 조금 늦을 수 있어 새 버전(커밋)이 보일 때까지 최대 2분 기다린다
+    const want = process.env.EXPECT_VERSION || '';
+    for (let i = 0; ; i++) {
+      const r = await fetch(SITE + '?v=' + Date.now(), { redirect: 'follow', headers: { 'cache-control': 'no-cache' } });
+      const html = await r.text();
+      expect(r.ok, `HTTP ${r.status}`);
+      expect(html.includes('키프'), '페이지에 키프가 없어요');
+      const ver = html.match(/name="keep-version" content="([^"]*)"/)?.[1] || '';
+      if (!want || ver === want) return;
+      if (i >= 6) throw new Error(`배포된 버전(${ver.slice(0, 7) || '없음'})이 이번 커밋(${want.slice(0, 7)})과 달라요`);
+      await new Promise((res) => setTimeout(res, 20000));
+    }
   });
   await step('서버 함수 응답(잘못된 코드는 400)', async () => {
     const r = await fn('promise-public', { code: '!!' });

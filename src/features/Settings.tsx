@@ -240,6 +240,14 @@ export function Settings() {
         <div className="row between" style={{ marginBottom: 8 }}><span className="muted">개인정보 처리 안내</span><button className="btn small" onClick={() => go('/privacy')}>보기</button></div>
         <div className="row between"><span className="muted">로그아웃</span><button className="btn small" onClick={async () => { await auth.signOut(); go('/'); }}>로그아웃</button></div>
       </div>
+      <p className="faint" style={{ textAlign: 'center', fontSize: 12 }}>
+        앱 버전 {(import.meta.env.VITE_BUILD_SHA || 'dev').slice(0, 7)} ·{' '}
+        <button className="linklike" onClick={async () => {
+          const reg = await navigator.serviceWorker?.getRegistration();
+          await reg?.update().catch(() => {});
+          location.reload();
+        }}>새 버전 확인</button>
+      </p>
 
       <details className="card flat">
         <summary style={{ cursor: 'pointer', fontWeight: 700 }}>탈퇴</summary>

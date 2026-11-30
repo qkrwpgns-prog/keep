@@ -28,11 +28,15 @@ jobs:
       - name: 마이그레이션 적용
         if: env.SUPABASE_ACCESS_TOKEN != ''
         run: |
-          supabase link --project-ref "$PROJECT_REF"
-          supabase db push --remote -p "$SUPABASE_DB_PASSWORD" --yes
+          # Supabase API가 잠깐 502를 돌려주는 일이 있어 최대 3번 시도
+          retry() { for i in 1 2 3; do "$@" && return 0; echo "다시 시도($i/3)…"; sleep 30; done; return 1; }
+          retry supabase link --project-ref "$PROJECT_REF"
+          retry supabase db push --remote -p "$SUPABASE_DB_PASSWORD" --yes
       - name: Edge Function 배포
         if: env.SUPABASE_ACCESS_TOKEN != ''
-        run: supabase functions deploy --use-api --yes
+        run: |
+          retry() { for i in 1 2 3; do "$@" && return 0; echo "다시 시도($i/3)…"; sleep 30; done; return 1; }
+          retry supabase functions deploy --use-api --yes
       - name: 건너뜀 안내
         if: env.SUPABASE_ACCESS_TOKEN == ''
         run: echo "SUPABASE_ACCESS_TOKEN이 없어 Supabase 배포를 건너뜁니다(README의 수동 배포 참고)."
@@ -55,6 +59,7 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_ijLUE-mOHCLjNsYuuPFIvA_PowdeInp' }}
           VITE_PUBLIC_BASE_URL: ${{ vars.VITE_PUBLIC_BASE_URL || 'https://qkrwpgns-prog.github.io/keep/' }}
           VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY || 'BJIzSISEiotqMJaYYFlMnw0fGKPUqgScM5ciQ3RlVfRKsqKQuG3w8AqbU4XG3u19dkHUk6wt3qTCP0WxiQu9Tyw' }}
+          VITE_BUILD_SHA: ${{ github.sha }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
@@ -77,6 +82,7 @@ jobs:
       SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://gwtpmwzxbxoujckhbttc.supabase.co' }}
       SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_ijLUE-mOHCLjNsYuuPFIvA_PowdeInp' }}
       SITE_URL: ${{ vars.VITE_PUBLIC_BASE_URL || 'https://qkrwpgns-prog.github.io/keep/' }}
+      EXPECT_VERSION: ${{ github.sha }}
     steps:
       - name: 건너뜀 안내
         if: env.SUPABASE_ACCESS_TOKEN == ''
