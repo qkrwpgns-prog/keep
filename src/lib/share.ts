@@ -1,3 +1,5 @@
+import { detectInApp } from './inapp';
+
 export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
@@ -22,8 +24,8 @@ export async function shareText(text: string, url?: string): Promise<'shared' | 
   return (await copyText(url && !text.includes(url) ? `${text} ${url}` : text)) ? 'copied' : 'failed';
 }
 
-export function saveFile(name: string, data: Blob | string, type = 'text/plain') {
-  const blob = data instanceof Blob ? data : new Blob([data], { type: type + ';charset=utf-8' });
+/** 실제 다운로드(링크 클릭) */
+export function downloadBlob(name: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = name;
@@ -31,6 +33,24 @@ export function saveFile(name: string, data: Blob | string, type = 'text/plain')
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
+export interface PendingDownload { name: string; blob: Blob }
+export const INAPP_DOWNLOAD_EVENT = 'keep:inapp-download';
+
+/**
+ * 파일 저장. 카톡 같은 앱 안 브라우저는 다운로드를 막는 경우가 많아서,
+ * 그때는 저장 안내 시트(InAppDownloadSheet)를 띄워 공유·외부 브라우저·그래도 저장 중에서 고르게 한다.
+ */
+/** 반환: true = 바로 저장함, false = 앱 안 브라우저라 안내 시트로 넘김 */
+export function saveFile(name: string, data: Blob | string, type = 'text/plain'): boolean {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: type + ';charset=utf-8' });
+  if (detectInApp(navigator.userAgent)) {
+    window.dispatchEvent(new CustomEvent<PendingDownload>(INAPP_DOWNLOAD_EVENT, { detail: { name, blob } }));
+    return false;
+  }
+  downloadBlob(name, blob);
+  return true;
+}
+
 export const safeName = (s: string) => String(s || '약속').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
-export const isKakaoInApp = () => /KAKAOTALK/i.test(navigator.userAgent);
+export const isKakaoInApp = () => detectInApp(navigator.userAgent) === 'kakao';
 export const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent);

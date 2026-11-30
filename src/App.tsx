@@ -10,6 +10,7 @@ import { Privacy } from './features/Privacy';
 import { Admin } from './features/Admin';
 import { Money } from './features/Money';
 import { OfflineBanner } from './components/OfflineBanner';
+import { InAppDownloadSheet } from './components/InAppDownloadSheet';
 import { DISCLAIMER } from '@domain/templates.ts';
 
 export function App() {
@@ -20,6 +21,7 @@ export function App() {
     <>
       <div className="app">
         <OfflineBanner />
+        <InAppDownloadSheet />
         <header className="top">
           <button className="logo" onClick={() => go('/')}><span className="sealmark">約</span><span>키프 Keep<small>말로 한 약속을, 지킬 수밖에 없는 기록으로</small></span></button>
           <div className="top-actions">
