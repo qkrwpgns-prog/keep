@@ -20,6 +20,8 @@ const pages = [
   { name: '받을 돈·갚을 돈', user: A, rows: [promise()], path: '#/money' },
   { name: '위변조 확인', user: A, rows: [], path: '#/verify' },
   { name: '설정', user: A, rows: [], path: '#/settings' },
+  { name: '먼저 요청하기', user: A, rows: [], path: '#/ask' },
+  { name: '먼저 요청하기(로그인 전)', user: null, rows: [], path: '#/ask' },
   { name: '이용약관', user: null, rows: [], path: '#/terms' },
   { name: '개인정보 처리 안내', user: null, rows: [], path: '#/privacy' },
 ];

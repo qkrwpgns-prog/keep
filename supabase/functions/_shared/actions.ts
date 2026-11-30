@@ -31,6 +31,10 @@ export interface Db extends NotifyDb {
   abuseReport(promiseId: string, userId: string, reason: string): Promise<void>;
   /** B 진입 퍼널 단계 기록(약속별 첫 도달 시각·횟수만) */
   funnelMark(promiseId: string, step: 'view' | 'otp' | 'login'): Promise<void>;
+  /** 상대방이 먼저 요청하기 */
+  askCreate(p: Record<string, unknown>): Promise<{ id: string; code: string }>;
+  askGet(code: string): Promise<AskRow | null>;
+  askAnswer(code: string, status: 'used' | 'declined' | 'cancelled', promiseId?: string | null): Promise<AskRow | null>;
   /** 작성자(A)가 등록한 송금 링크 */
   payLinks(promiseId: string): Promise<{ toss?: string | null; kakao?: string | null }>;
   aiTake(userId: string, limit: number, global: number): Promise<'ok' | 'user' | 'global'>;
@@ -187,7 +191,9 @@ const simAt = (s: Snapshot, ctx: Ctx) => (s.promise.is_demo && (s.promise as unk
 
 // ------------------------------------------------------------------ 동작
 /** 동작 직후 상대에게 보낼 알림 */
-interface Tell { userId: string | null; promiseId: string; code: string; kind: string; title: string; body: string; respectMute?: boolean; immediate?: boolean }
+export interface AskRow { id: string; code: string; requester: string | null; requester_email: string; template: string; fields: Record<string, unknown>; note: string | null; status: 'open' | 'used' | 'declined' | 'cancelled'; promise_id: string | null; created_at: string }
+/** path가 있으면 그 화면으로(예: '/r/CODE'), 없으면 약속 화면(#/p/code)으로 연결 */
+interface Tell { userId: string | null; promiseId: string | null; code: string; path?: string; kind: string; title: string; body: string; respectMute?: boolean; immediate?: boolean }
 type Outbox = Tell[];
 /** 운영자가 이 약속의 재촉을 멈췄거나 작성자가 재촉 정지 중이면(DB 트리거가 거부) 안내로 바꾼다 */
 const blockedFail = (e: unknown) => {
@@ -207,7 +213,10 @@ export async function handleAction(db: Db, ctx: Ctx, b: Body): Promise<Record<st
     // 알림 실패가 동작 자체를 실패시키지 않도록 분리
     try {
       const ids: number[] = [];
-      for (const t of out) ids.push(...(await enqueue(db, ctx.now, { ...t, url: promiseUrl(ctx.appUrl || DEFAULT_APP_URL, t.code) })));
+      for (const t of out) {
+        const base = ctx.appUrl || DEFAULT_APP_URL;
+        ids.push(...(await enqueue(db, ctx.now, { ...t, url: t.path ? `${base.replace(/\/?$/, '/')}#${t.path}` : promiseUrl(base, t.code) })));
+      }
       if (ids.length && ctx.senders) await flush(db, ctx.senders, { ids });
     } catch (e) {
       console.error('notify', e);
@@ -227,7 +236,14 @@ async function core(db: Db, ctx: Ctx, b: Body, out: Outbox): Promise<Record<stri
       if (!isTemplateKey(tpl)) fail(400, 'TEMPLATE', '증서 종류를 골라 주세요.');
       const rep = applyRepeat(tpl as TemplateKey, cleanFields(tpl as TemplateKey, { ...((b.fields || {}) as Body), ...(b.repeat ? { amount: '1', deadline: '2000-01-01' } : {}) }), b.repeat, kstToday(ctx.now));
       const f = rep.f;
-      const bEmail = cleanBEmail(b.bEmail);
+      // 상대방 요청으로 쓰는 증서: 요청자 이메일로만 서명할 수 있게(클라이언트 값 대신 서버에 저장한 값)
+      let ask: AskRow | null = null;
+      if (b.askCode) {
+        ask = await db.askGet(normalizeShareCode(str(b.askCode, 20)));
+        if (!ask || ask.status !== 'open') fail(409, 'ASK_CLOSED', '이미 처리했거나 취소된 요청이에요.');
+        if (ask!.requester === ctx.userId) fail(400, 'ASK_SELF', '내가 보낸 요청은 내가 수락할 수 없어요.');
+      }
+      const bEmail = ask ? ask.requester_email : cleanBEmail(b.bEmail);
       const isDemo = b.isDemo === true;
       let notice = '';
       if (tpl === 'loan' && (f.interestRate ?? 0) > 0 && !isDemo) {
@@ -247,8 +263,12 @@ async function core(db: Db, ctx: Ctx, b: Body, out: Outbox): Promise<Record<stri
               { role: 'A', user_id: ctx.userId, display_name: f.aName, signature_path: sig.path, signature_sha256: sig.sha, signed_at: nowIso, signer_ip: ctx.ip, signer_ua: ctx.ua, consent_at: nowIso, consent_version: CONSENT_VERSION },
               { role: 'B', user_id: null, display_name: f.bName, expected_email: bEmail },
             ],
-            event: event('A', 'created', { code, hash, sig_sha: sig.sha, ...sigKind(sig), quote: str(b.quote, 300) || undefined, ip_src: ctx.ipSource, b_email_required: !!bEmail, ...(rep.rule ? { repeat: rep.rule } : {}) }),
+            event: event('A', 'created', { code, hash, sig_sha: sig.sha, ...sigKind(sig), quote: str(b.quote, 300) || undefined, ip_src: ctx.ipSource, b_email_required: !!bEmail, ...(rep.rule ? { repeat: rep.rule } : {}), ...(ask ? { from_ask: ask.code } : {}) }),
           });
+          if (ask) {
+            await db.askAnswer(ask.code, 'used', id);
+            out.push({ userId: ask.requester, promiseId: id, code, kind: 'ask_used', title: `[키프] ${f.aName}님이 요청을 받아 증서를 만들었어요`, body: `'${f.title}' 증서를 확인하고 서명해 주세요. 요청할 때 쓴 이메일로 로그인해야 서명할 수 있어요.`, respectMute: false });
+          }
           return { id, code, hash, notice };
         } catch (e) {
           if (String((e as Error).message).includes('share_code') && attempt < 4) continue; // 코드 충돌 → 다시
@@ -256,6 +276,50 @@ async function core(db: Db, ctx: Ctx, b: Body, out: Outbox): Promise<Record<stri
         }
       }
       return fail(500, 'CODE', '공유 코드를 만들지 못했어요.');
+    }
+
+    case 'ask_create': { // 상대방(빌리는·약속하는 쪽)이 먼저 요청 만들기
+      if (!ctx.userId || !ctx.userEmail) fail(401, 'LOGIN', '요청하려면 로그인해 주세요.');
+      if (!(await db.rateCheck('ask:' + ctx.userId, 10, 86400))) fail(429, 'RATE', '요청은 하루 10번까지 만들 수 있어요.');
+      const tpl = b.tpl;
+      if (!isTemplateKey(tpl)) fail(400, 'TEMPLATE', '약속 종류를 골라 주세요.');
+      const fi = (b.fields || {}) as Body;
+      const kind = TPL[tpl as TemplateKey].kind;
+      const fields = {
+        title: str(fi.title, 80), aName: str(fi.aName, 40), bName: str(fi.bName, 40),
+        amount: kind === 'money' ? intOrNull(fi.amount) : null, item: kind === 'item' ? str(fi.item, 200) : '', task: kind === 'task' ? str(fi.task, 500) : '',
+        deadline: isYmd(str(fi.deadline, 10)) ? str(fi.deadline, 10) : '', method: str(fi.method, 100), penalty: str(fi.penalty, 200),
+      };
+      const miss: string[] = [];
+      if (!fields.bName) miss.push('내 이름');
+      if (kind === 'money' && !fields.amount) miss.push('금액');
+      if (kind === 'item' && !fields.item) miss.push('물건');
+      if (kind === 'task' && !fields.task) miss.push('약속 내용');
+      if (miss.length) fail(400, 'MISSING', miss.join(', ') + '을(를) 채워 주세요.');
+      if (fields.amount && fields.amount > 10_000_000_000) fail(400, 'AMOUNT', '금액이 너무 커요.');
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          return await db.askCreate({ code: newShareCode(), requester: ctx.userId, requester_email: ctx.userEmail, template: tpl, fields, note: str(b.note, 300) });
+        } catch (e) { if (!String((e as Error).message).includes('code') || attempt === 4) throw e; }
+      }
+      return fail(500, 'CODE', '요청 코드를 만들지 못했어요.');
+    }
+
+    case 'ask_decline':
+    case 'ask_cancel': { // 받은 쪽은 거절, 보낸 쪽은 취소
+      if (!ctx.userId) fail(401, 'LOGIN', '로그인이 필요해요.');
+      const a = await db.askGet(normalizeShareCode(str(b.code, 20)));
+      if (!a) fail(404, 'NOT_FOUND', '요청을 찾을 수 없어요.');
+      const mine = a!.requester === ctx.userId;
+      if (action === 'ask_cancel' && !mine) fail(403, 'NOT_MINE', '내가 보낸 요청만 취소할 수 있어요.');
+      if (action === 'ask_decline' && mine) fail(400, 'ASK_SELF', '내가 보낸 요청은 거절 대신 취소해 주세요.');
+      const r = await db.askAnswer(a!.code, action === 'ask_cancel' ? 'cancelled' : 'declined');
+      if (!r) fail(409, 'ASK_CLOSED', '이미 처리한 요청이에요.');
+      if (action === 'ask_decline') {
+        const reason = str(b.reason, 200);
+        out.push({ userId: a!.requester, promiseId: null, code: a!.code, path: '/r/' + a!.code, kind: 'ask_declined', title: '[키프] 보낸 요청이 거절됐어요', body: `'${str(a!.fields.title, 80) || TPL[a!.template as TemplateKey]?.name || '약속'}' 요청이 거절됐어요.${reason ? ` 남긴 말: ${reason}` : ''}`, respectMute: false });
+      }
+      return { ok: true };
     }
 
     case 'update': { // A가 수정 요청을 반영하거나 서명 대기 중 내용을 고쳐 다시 서명
@@ -688,6 +752,24 @@ async function core(db: Db, ctx: Ctx, b: Body, out: Outbox): Promise<Record<stri
 }
 
 // ------------------------------------------------------------------ 공개 미리보기 (로그인 전 B)
+/** 요청 미리보기(로그인 전이면 이름 일부 가림). 요청자 이메일은 보내지 않는다 */
+export async function askPreview(db: Db, ctx: Ctx, codeIn: string) {
+  if (!(await db.rateCheck('preview:' + ctx.ip, 30, 60))) fail(429, 'RATE', '잠시 후 다시 시도해 주세요.');
+  const code = normalizeShareCode(codeIn);
+  if (!SHARE_CODE_RE.test(code)) fail(400, 'CODE', '요청 코드가 올바르지 않아요.');
+  const a = await db.askGet(code);
+  if (!a) fail(404, 'NOT_FOUND', '요청을 찾을 수 없어요. 링크를 다시 확인해 주세요.');
+  const f = a!.fields as Record<string, unknown>;
+  const show = (v: unknown) => (ctx.userId ? String(v || '') : maskName(String(v || '')));
+  const mine = !!ctx.userId && a!.requester === ctx.userId;
+  // 수락돼 증서가 만들어졌으면 요청자에게 그 증서 링크를 알려 준다
+  const promiseCode = mine && a!.status === 'used' && a!.promise_id ? (await db.snapshot({ id: a!.promise_id }))?.promise.share_code ?? null : null;
+  return {
+    code: a!.code, tpl: a!.template, status: a!.status, note: a!.note || '', createdAt: a!.created_at, mine,
+    fields: { ...f, aName: show(f.aName), bName: show(f.bName) }, promiseCode,
+  };
+}
+
 const FUNNEL_STEPS = ['view', 'otp', 'login'] as const;
 type FunnelStep = (typeof FUNNEL_STEPS)[number];
 

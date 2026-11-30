@@ -12,7 +12,9 @@ export type Route =
   | { name: 'admin' }
   | { name: 'money' }
   | { name: 'terms' }
-  | { name: 'try' };
+  | { name: 'try' }
+  | { name: 'ask' }
+  | { name: 'askView'; code: string };
 
 export function parseHash(h: string): Route {
   const path = decodeURIComponent(h.replace(/^#/, '')).replace(/^\/?/, '/');
@@ -27,6 +29,8 @@ export function parseHash(h: string): Route {
   if (seg[0] === 'money') return { name: 'money' };
   if (seg[0] === 'terms') return { name: 'terms' };
   if (seg[0] === 'try') return { name: 'try' };
+  if (seg[0] === 'ask') return { name: 'ask' };
+  if (seg[0] === 'r' && seg[1]) return { name: 'askView', code: seg[1].toUpperCase() };
   if (seg[0] === 'group' && seg[1]) return { name: 'group', id: seg[1] };
   return { name: 'home' };
 }

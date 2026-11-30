@@ -174,7 +174,7 @@ export function NewPromise({ editCode }: { editCode?: string }) {
         go('/group/' + r.groupId);
         return;
       }
-      const body = { tpl: d.tpl, fields: { ...d.f, aName: d.f.aName.trim(), bName: d.f.bName.trim() }, bEmail: (d.f.bEmail || '').trim(), signature: sv, agree: true, quote: d.quote, repeat: rpRule && !rpErr ? rpRule : null };
+      const body = { tpl: d.tpl, fields: { ...d.f, aName: d.f.aName.trim(), bName: d.f.bName.trim() }, bEmail: (d.f.bEmail || '').trim(), signature: sv, agree: true, quote: d.quote, repeat: rpRule && !rpErr ? rpRule : null, askCode: d.askCode };
       let code: string;
       if (d.editId) {
         await action({ action: 'update', id: d.editId, version: d.editVersion, ...body });
@@ -284,7 +284,8 @@ export function NewPromise({ editCode }: { editCode?: string }) {
             <div><label className="f">{T.b} (상대)<em>*</em></label><input aria-label={`${T.b} (상대)`} className="i" value={f.bName} onChange={(e) => upF('bName', e.target.value)} maxLength={40} /></div>
           </div>
           )}
-          {!g && (<>
+          {d.askCode && <div className="notice">📩 {d.f.bName}님의 요청으로 쓰는 증서예요. 서명해 보내면 요청한 사람의 이메일로만 서명할 수 있어요.</div>}
+          {!g && !d.askCode && (<>
             <label className="f">상대 이메일 (선택)</label>
             <input aria-label="상대 이메일 (선택)" className="i" type="email" inputMode="email" value={f.bEmail || ''} onChange={(e) => upF('bEmail', e.target.value)} placeholder="적으면 이 이메일로 로그인한 사람만 서명할 수 있어요" maxLength={200} />
             <div className="faint" style={{ marginTop: 4 }}>링크가 단톡방 등에 잘못 퍼져도 다른 사람이 서명하지 못하게 막아요. 비워 두면 링크를 받은 사람이 서명해요.</div>

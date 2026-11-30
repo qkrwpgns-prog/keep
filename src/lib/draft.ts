@@ -21,6 +21,8 @@ export interface Draft {
   group?: { on: boolean; members: string; total: string; includeSelf: boolean };
   /** 반복 약속(돈 약속): 매주·매달 같은 금액을 정해진 횟수만큼 */
   repeat?: { on: boolean; every: 'week' | 'month'; count: string; per: string; first: string };
+  /** 상대방 요청(#/r/코드)을 수락해 쓰는 증서 */
+  askCode?: string;
 }
 
 const KEY = 'keep.draft.v2';
