@@ -38,11 +38,18 @@ export function Settings() {
   const [toss, setToss] = useState('');
   const [kakao, setKakao] = useState('');
   const [payLoaded, setPayLoaded] = useState(false);
+  const [hour, setHour] = useState(9);
+  const saveHour = async (h: number) => {
+    const prev = hour;
+    setHour(h);
+    const { error } = await supabase.from('profiles').update({ notify_hour: h }).eq('id', auth.userId!);
+    if (error) { setHour(prev); toast('저장하지 못했어요.'); } else toast(`날짜 알림을 ${h < 12 ? '오전' : '오후'} ${h > 12 ? h - 12 : h}시에 보내요.`);
+  };
   useEffect(() => {
     if (!auth.userId) return;
-    supabase.from('profiles').select('pay_toss_id, pay_kakao_url').eq('id', auth.userId).maybeSingle().then(({ data }) => {
-      const d = data as { pay_toss_id: string | null; pay_kakao_url: string | null } | null;
-      setToss(d?.pay_toss_id || ''); setKakao(d?.pay_kakao_url || ''); setPayLoaded(true);
+    supabase.from('profiles').select('pay_toss_id, pay_kakao_url, notify_hour').eq('id', auth.userId).maybeSingle().then(({ data }) => {
+      const d = data as { pay_toss_id: string | null; pay_kakao_url: string | null; notify_hour: number | null } | null;
+      setToss(d?.pay_toss_id || ''); setKakao(d?.pay_kakao_url || ''); setHour(d?.notify_hour ?? 9); setPayLoaded(true);
     });
   }, [auth.userId]);
   const savePay = async () => {
@@ -137,8 +144,13 @@ export function Settings() {
       </div>
 
       <div className="card">
-        <h2>이 기기 앱 알림</h2>
-        <p className="muted">밤 9시부터 아침 9시 사이에는 보내지 않고, 아침 9시에 모아서 보내요. 약속별로 끄려면 약속 화면의 '이 약속 알림 끄기'를 누르세요.</p>
+        <h2>알림</h2>
+        <label className="f" htmlFor="notify-hour">날짜 알림 받을 시각</label>
+        <select id="notify-hour" className="i" value={hour} disabled={!payLoaded} onChange={(e) => void saveHour(Number(e.target.value))}>
+          {Array.from({ length: 12 }, (_, i) => i + 9).map((h) => <option key={h} value={h}>{h < 12 ? '오전' : '오후'} {h > 12 ? h - 12 : h}시{h === 9 ? ' (기본)' : ''}</option>)}
+        </select>
+        <p className="muted" style={{ marginTop: 6 }}>기한 3일 전·당일 알림, ‘재촉할 때예요’, 분할 회차 알림을 이 시각에 보내요. 서명·요청처럼 상대가 방금 한 일은 바로 알려 드리고, 밤 9시~아침 9시에는 보내지 않아요. 약속별로 끄려면 약속 화면의 ‘이 약속 알림 끄기’를 누르세요.</p>
+        <h3 style={{ marginTop: 14 }}>이 기기 앱 알림</h3>
         {support === 'ok' ? (
           pushOn
             ? <button className="btn block" onClick={async () => { await disablePush(); setPushOn(false); toast('이 기기 앱 알림을 껐어요.'); }}>이 기기 알림 끄기</button>

@@ -50,11 +50,16 @@ ${url ? `<p style="margin:20px 0"><a href="${esc(url)}" style="display:inline-bl
 
 interface EnqueueMsg { userId: string | null; promiseId: string | null; kind: string; title: string; body: string; emailBody?: string; url: string | null; respectMute?: boolean; immediate?: boolean }
 
+/** 날짜에 맞춰 보내는 알림 종류 */
+export const SCHEDULED_KIND = /^(auto_|prompt_|inst_)/;
+
 export async function enqueue(db: NotifyDb, now: Date, m: EnqueueMsg): Promise<number[]> {
   if (!m.userId) return [];
   return db.enqueue({
     user_id: m.userId, promise_id: m.promiseId, kind: m.kind, title: m.title, body: m.body, email_body: m.emailBody ?? m.body,
     url: m.url, send_after: (m.immediate ? now : nextSendTime(now)).toISOString(), respect_mute: m.respectMute ?? true,
+    // 날짜에 맞춘 알림(3일 전·당일·재촉 안내·회차)은 받는 사람이 고른 시각에(시연은 즉시)
+    scheduled: !m.immediate && SCHEDULED_KIND.test(m.kind),
   });
 }
 
