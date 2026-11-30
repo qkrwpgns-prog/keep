@@ -1,5 +1,7 @@
 // Deno(Edge Function) 전용: supabase-js 기반 Db 구현, CORS, 인증, 오류 응답
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.49.4';
+import { reportError, type MonitorDb } from './monitor.ts';
+import { adminList } from './adminActions.ts';
 import { ActionError, type Ctx, type Db, type Snapshot } from './actions.ts';
 import webpush from 'npm:web-push@3.6.7';
 import nodemailer from 'npm:nodemailer@6.9.16';
@@ -29,13 +31,27 @@ export function cors(req: Request): Record<string, string> {
 export const json = (req: Request, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(req), 'Content-Type': 'application/json; charset=utf-8' } });
 
-export function errorResponse(req: Request, e: unknown) {
+/** 오류 응답. 사용자가 고칠 수 있는 오류(입력·상태)는 그대로 알리고, 예상치 못한 오류는 기록하고 운영자에게 알린다 */
+export async function errorResponse(req: Request, e: unknown, fn = 'unknown') {
   if (e instanceof ActionError) return json(req, { error: e.code, message: e.message }, e.status);
   const msg = String((e as { message?: string })?.message || e);
   if (msg.includes('VERSION_CONFLICT')) return json(req, { error: 'VERSION_CONFLICT', message: '그사이 약속이 바뀌었어요. 새로고침해 주세요.' }, 409);
   if (msg.includes('BAD_STATUS') || msg.includes('NOT_PENDING')) return json(req, { error: 'BAD_STATUS', message: '지금 상태에서는 할 수 없는 동작이에요.' }, 409);
   console.error(e);
+  await reportError(supabaseMonitor(adminClient()), senders(), adminList(env('ADMIN_EMAILS')), fn, e);
   return json(req, { error: 'SERVER', message: '문제가 생겼어요. 잠시 후 다시 시도해 주세요.' }, 500);
+}
+
+export function supabaseMonitor(admin: SupabaseClient): MonitorDb {
+  return {
+    logError: async (fn, message, userId) => {
+      const { data, error } = await admin.rpc('keep_error_log', { p_fn: fn, p_msg: message, p_user: userId ?? null });
+      if (error) throw new Error(error.message);
+      return !!data;
+    },
+    jobMark: async (name, ok, detail) => { await admin.rpc('keep_job_mark', { p_name: name, p_ok: ok, p_detail: detail }); },
+    jobs: async () => ((await admin.from('job_runs').select('name, last_ok, last_error, last_detail')).data || []) as Awaited<ReturnType<MonitorDb['jobs']>>,
+  };
 }
 
 export async function context(req: Request, admin: SupabaseClient): Promise<Ctx> {

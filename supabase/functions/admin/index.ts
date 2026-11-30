@@ -17,6 +17,7 @@ Deno.serve(async (req) => {
     };
     const db: AdminDb = {
       ...base,
+      health: () => rpc('keep_admin_health', {}),
       funnelStats: (days) => rpc('keep_funnel_stats', { p_days: days }),
       adminReports: (status) => rpc('keep_admin_reports', { p_status: status }),
       adminHandle: (id, adminId, status, note, block, days) =>
@@ -24,6 +25,6 @@ Deno.serve(async (req) => {
     };
     return json(req, await handleAdmin(db, ctx, adminList(Deno.env.get('ADMIN_EMAILS')), body));
   } catch (e) {
-    return errorResponse(req, e);
+    return await errorResponse(req, e, 'admin');
   }
 });

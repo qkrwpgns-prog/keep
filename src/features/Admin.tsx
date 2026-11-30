@@ -37,6 +37,7 @@ export function Admin() {
 
   return (
     <>
+      <HealthCard />
       <FunnelCard />
       <h1 style={{ marginTop: 20 }}>신고 처리</h1>
       <p className="muted">받은 쪽이 '이 재촉 신고'로 보낸 내용이에요. 재촉 문구를 보고 괴롭힘·협박·과도한 재촉인지 판단해 주세요. 처리 결과는 신고한 사람에게, 조치했다면 작성자에게도 알림이 가요.</p>
@@ -136,6 +137,36 @@ function FunnelCard() {
           <br />약속 수 기준이에요. 이미 로그인돼 있던 사람은 인증 코드 단계를 건너뛰어도 지난 것으로 셉니다. 누가 열었는지는 기록하지 않아요.
         </p>
       </>)}
+    </div>
+  );
+}
+
+interface Health { jobs: { name: string; last_ok: string | null; last_error: string | null; last_detail: string | null }[]; errors: { at: string; fn: string; message: string; alerted: boolean }[]; errors_24h: number; failed_notifications_24h: number; now: string }
+const JOB_NAMES: Record<string, string> = { daily: '매일 9시 점검', flush: '15분 알림 발송' };
+
+/** 서비스 상태: 정기 작업 마지막 성공, 최근 오류, 하루 발송 실패 */
+function HealthCard() {
+  const [h, setH] = useState<Health | null>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { adminCall<{ health: Health }>({ action: 'health' }).then((r) => setH(r.health)).catch(() => {}); }, []);
+  if (!h) return null;
+  const now = Date.parse(h.now);
+  const stale = (j: Health['jobs'][number]) => !j.last_ok || now - Date.parse(j.last_ok) > (j.name === 'daily' ? 26 : 1) * 3600e3;
+  const bad = h.jobs.some(stale) || h.errors_24h > 0 || h.failed_notifications_24h > 0;
+  return (
+    <div className={'card' + (bad ? ' warn' : '')}>
+      <div className="row between"><h2 style={{ margin: 0 }}>서비스 상태</h2><span className={'pill ' + (bad ? 'warn' : 'ok')}>{bad ? '확인 필요' : '정상'}</span></div>
+      <div style={{ marginTop: 8, fontSize: 13.5 }}>
+        {(['daily', 'flush'] as const).map((n) => {
+          const j = h.jobs.find((x) => x.name === n);
+          return <div key={n} className="row between" style={{ padding: '4px 0' }}><span>{JOB_NAMES[n]}</span><span className={j && !stale(j) ? '' : 'm-late'}>{j?.last_ok ? `마지막 성공 ${stamp(j.last_ok)}` : '아직 기록 없음'}</span></div>;
+        })}
+        <div className="row between" style={{ padding: '4px 0' }}><span>최근 24시간 오류</span><b>{h.errors_24h}건</b></div>
+        <div className="row between" style={{ padding: '4px 0' }}><span>최근 24시간 발송 실패</span><b>{h.failed_notifications_24h}건</b></div>
+      </div>
+      {h.errors.length > 0 && <button className="btn small ghost" style={{ marginTop: 6 }} onClick={() => setOpen(!open)}>{open ? '오류 목록 닫기' : `최근 오류 ${h.errors.length}건 보기`}</button>}
+      {open && h.errors.map((e, i) => <div key={i} className="quote" style={{ marginTop: 6, fontSize: 12.5 }}><b>{e.fn}</b> · {stamp(e.at)}{e.alerted ? ' · 메일 보냄' : ''}{'\n'}{e.message}</div>)}
+      <p className="faint" style={{ marginTop: 8, fontSize: 12 }}>예상치 못한 오류와 정기 작업 문제는 운영자 이메일로도 알려요(같은 종류는 30분에 한 번).</p>
     </div>
   );
 }

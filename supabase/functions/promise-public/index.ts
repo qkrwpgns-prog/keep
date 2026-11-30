@@ -10,6 +10,6 @@ Deno.serve(async (req) => {
     const body = req.method === 'GET' ? Object.fromEntries(new URL(req.url).searchParams) : await req.json().catch(() => ({}));
     return json(req, await publicPreview(supabaseDb(admin), ctx, String(body.code || ''), body.step));
   } catch (e) {
-    return errorResponse(req, e);
+    return await errorResponse(req, e, 'promise-public');
   }
 });

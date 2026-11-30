@@ -17,6 +17,7 @@ export interface HandleResult { promise_id: string; reporter: string | null; aut
 export interface AdminDb extends NotifyDb {
   adminReports(status: string): Promise<AdminReport[]>;
   funnelStats(days: number): Promise<FunnelStats>;
+  health(): Promise<Record<string, unknown>>;
   adminHandle(reportId: string, adminId: string, status: string, note: string, block: boolean | null, suspendDays: number | null): Promise<HandleResult>;
 }
 
@@ -37,6 +38,7 @@ export async function handleAdmin(db: AdminDb, ctx: Ctx, admins: string[], b: Re
       const st = String(b.status || 'open');
       return { reports: await db.adminReports([...STATUSES, 'all'].includes(st) ? st : 'open') };
     }
+    case 'health': return { health: await db.health() };
     case 'funnel': {
       const days = Math.min(365, Math.max(1, Math.round(Number(b.days) || 30)));
       return { funnel: await db.funnelStats(days) };

@@ -49,6 +49,6 @@ Deno.serve(async (req) => {
     });
     return new Response(stream, { headers: { ...cors(req), 'Content-Type': 'text/plain; charset=utf-8', 'X-Keep-AI': '1', 'Cache-Control': 'no-cache' } });
   } catch (e) {
-    return errorResponse(req, e);
+    return await errorResponse(req, e, 'ai');
   }
 });
